@@ -2429,37 +2429,65 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
   // Обработчики модальных окон защиты и рефералов
-  document.addEventListener("click", (e) => {
-    const action = e.target.closest("[data-action]")?.dataset.action;
-    if (!action) return;
+document.addEventListener("click", (e) => {
+  const action = e.target.closest("[data-action]")?.dataset.action;
 
-    // Закрытие модалок
-    if (action === "close-confirm-modal") toggleModal("confirmDateModal", false);
-    if (action === "close-invite-modal") toggleModal("inviteFriendModal", false);
-
-    // Подтверждение расчёта
-    if (action === "confirm-calculation") {
-      toggleModal("confirmDateModal", false);
+  // 1. Кнопка "Да, всё верно" в окне подтверждения даты
+  if (action === "confirm-calculation" || e.target.closest("#confirmDateModal .primary")) {
+    const m = $("confirmDateModal");
+    if (m) { m.classList.remove("show"); m.style.display = "none"; }
+    if ($("birthDate")) $("birthDate").readOnly = true;
+    if (typeof performFinalCalculation === "function") {
       performFinalCalculation();
+    } else {
+      calculateMatrix(true);
     }
+    return;
+  }
 
-    // Шеринг приложения
-    if (action === "share-app") {
-      const inviteLink = "https://t.me/AuraUniverseBot?start=ref_123"; // Замени на реальную ссылку бота
-      
-      if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.openTelegramLink(inviteLink);
-      } else {
-        // Фоллбэк для браузера
-        navigator.clipboard.writeText(inviteLink).then(() => {
-          toast("Ссылка-приглашение скопирована!");
-        }).catch(() => {
-          toast("Не удалось скопировать ссылку");
-        });
-      }
-      toggleModal("inviteFriendModal", false);
+  // 2. Крестик или кнопка "Изменить дату" в окне подтверждения даты
+  if (
+    action === "close-confirm-modal" ||
+    e.target.closest("#confirmDateModal .secondary") ||
+    e.target.closest("#confirmDateModal button[aria-label]") ||
+    e.target.closest("#confirmDateModal .ritual-close") ||
+    e.target.id === "confirmDateModal"
+  ) {
+    const m = $("confirmDateModal");
+    if (m) { m.classList.remove("show"); m.style.display = "none"; }
+    return;
+  }
+
+  // 3. Кнопка "Пригласить друга" в реферальном окне
+  if (action === "share-app" || e.target.closest("#inviteFriendModal .primary")) {
+    const inviteLink = "https://t.me";
+    const shareText = encodeURIComponent("Залетай в Digital Universe — рассчитай свою Матрицу судьбы и получи скидку 20% на полный разбор!");
+    const tgShare = `https://t.me{encodeURIComponent(inviteLink)}&text=${shareText}`;
+
+    if (window.Telegram?.WebApp?.openTelegramLink) {
+      window.Telegram.WebApp.openTelegramLink(tgShare);
+    } else {
+      navigator.clipboard?.writeText(inviteLink);
+      toast("Ссылка-приглашение со скидкой 20% скопирована!");
     }
-  });
+    const m = $("inviteFriendModal");
+    if (m) { m.classList.remove("show"); m.style.display = "none"; }
+    return;
+  }
+
+  // 4. Крестик или закрытие реферального окна
+  if (
+    action === "close-invite-modal" ||
+    e.target.closest("#inviteFriendModal .secondary") ||
+    e.target.closest("#inviteFriendModal button[aria-label]") ||
+    e.target.closest("#inviteFriendModal .ritual-close") ||
+    e.target.id === "inviteFriendModal"
+  ) {
+    const m = $("inviteFriendModal");
+    if (m) { m.classList.remove("show"); m.style.display = "none"; }
+    return;
+  }
+});
 
   // Инициализация при загрузке: если дата заблокирована, подставляем её
   const lockedDate = localStorage.getItem('lockedBirthDate');
