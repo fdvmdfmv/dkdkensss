@@ -716,6 +716,29 @@ button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .s
 .ritual-overlay.show {
   pointer-events: auto !important;
 }
+/* Фикс внешнего вида крестиков закрытия */
+.modal-close-btn {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: rgba(255,255,255,0.08) !important;
+  color: #fff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  padding: 0 !important;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2) !important;
+  z-index: 1000 !important;
+}
+.modal-close-btn:hover {
+  background: rgba(255,255,255,0.15) !important;
+  transform: none !important; /* Убираем смещение при наведении для крестика */
+}
 </style>
 </head>
 <body>
@@ -2439,15 +2462,52 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const actionEl = targetEl.closest("[data-action]");
     if (!actionEl) return false;
-    if (event) event.preventDefault();
+    
+    // Если это кнопка закрытия модалки или специфичная кнопка действия
     const act = actionEl.dataset.action;
+    
+    // Обработка закрытия модалок
+    if (act.includes("close-") || act === "close-detail-modal") {
+       if (act === "close-saved-modal") toggleModal("savedModal", false);
+       if (act === "close-history-modal") toggleModal("historyModal", false);
+       if (act === "close-detail-modal") toggleModal("cardDetailModal", false);
+       if (act === "close-aura-modal") toggleModal("auraModal", false);
+       if (act === "close-confirm-modal") toggleModal("confirmDateModal", false);
+       if (act === "close-invite-modal") toggleModal("inviteFriendModal", false);
+       return true;
+    }
+
+    // Обработка специфичных действий
+    if (act === "confirm-calculation") {
+        performFinalCalculation();
+        toggleModal("confirmDateModal", false);
+        return true;
+    }
+    if (act === "share-app") {
+        const inviteLink = "https://t.me/DigitalUniverseBot"; // Замени на свою ссылку
+        const shareText = encodeURIComponent("Рассчитай свою Матрицу судьбы в Digital Universe!");
+        if (window.Telegram?.WebApp?.openTelegramLink) {
+            window.Telegram.WebApp.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(inviteLink)}&text=${shareText}`);
+        } else {
+             navigator.clipboard?.writeText(inviteLink);
+             toast("Ссылка скопирована!");
+        }
+        toggleModal("inviteFriendModal", false);
+        return true;
+    }
+    if (act === "open-saved-modal") { renderSaved(); toggleModal("savedModal", true); return true; }
+    if (act === "show-history") { toggleModal("historyModal", true); return true; }
+    if (act === "open-settings") { toast("Раздел настроек в разработке"); return true; }
+    if (act === "open-aura-modal") { toggleModal("auraModal", true); return true; }
+
+    // Стандартные действия
+    if (event) event.preventDefault();
     switch (act) {
       case "flip-card": flipCard(); break;
       case "calculate": calculateMatrix(); break;
       case "method": chooseMethod(actionEl); break;
       case "ritual": startRitual(); break;
       case "edit-profile": editProfile(); break;
-      case "settings": toast("Настройки скоро появятся"); break;
       case "tarot": toast("Раздел Таро появится в следующем обновлении"); break;
       case "astrology": toast("Астрология появится в следующем обновлении"); break;
       case "telegram": toast("Добавь username своего Telegram в настройку contactTelegram, когда подключишь бота."); break;
@@ -2457,6 +2517,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  // Единый слушатель кликов
   document.addEventListener("click", (event) => {
     handleAction(event.target, event);
   });
@@ -2467,8 +2528,8 @@ document.addEventListener("DOMContentLoaded", () => {
       flipCard();
     }
   });
+  
   $("saveCardBtn").addEventListener("click", (e) => {
-    // Небольшая защита от двойного клика, если нужно
     e.stopPropagation(); 
     saveCurrentCard();
   });
@@ -2480,13 +2541,14 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   renderSaved();
+
   // --- Управление модалками ---
   function toggleModal(id, show) {
     const el = $(id);
     if(!el) return;
     if(show) {
       el.classList.add("show");
-      el.style.display = "flex"; // Для overlay
+      el.style.display = "flex";
       document.body.style.overflow = "hidden";
     } else {
       el.classList.remove("show");
