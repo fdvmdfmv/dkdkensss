@@ -681,6 +681,41 @@ button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .s
 .ritual-overlay.show > .glass {
   pointer-events: auto !important;
 }
+/* === FINAL IOS FIX FOR MODALS & CLOSE BUTTONS === */
+
+/* 1. Делаем кнопки внутри конкретных модалок "пробивными" для iOS */
+#confirmDateModal button, 
+#inviteFriendModal button, 
+.modal-close-btn {
+  pointer-events: auto !important;
+  touch-action: manipulation !important; /* Убирает задержку тапа */
+  position: relative;
+  z-index: 9999 !important; /* Поднимаем выше всех слоев стекла и блюра */
+  cursor: pointer !important;
+}
+
+/* 2. Возвращаем крестикам правильный темный вид (перебиваем стили .glass) */
+.modal-close-btn, 
+.ritual-close {
+  background: rgba(20, 12, 28, 0.85) !important; /* Темный полупрозрачный фон */
+  color: #e4c9f1 !important; /* Светлый цвет крестика */
+  border: 1px solid rgba(236, 72, 153, 0.4) !important; /* Розовая обводка */
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+  backdrop-filter: none !important; /* Убираем лишнее размытие самой кнопки */
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Эффект при нажатии на крестик */
+.modal-close-btn:active, 
+.ritual-close:active {
+  background: rgba(236, 72, 153, 0.25) !important;
+  transform: scale(0.95);
+}
+
+/* Гарантируем, что оверлей не блокирует клики, когда открыт */
+.ritual-overlay.show {
+  pointer-events: auto !important;
+}
 </style>
 </head>
 <body>
