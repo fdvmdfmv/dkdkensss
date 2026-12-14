@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0714">
+<title>Digital Universe</title>
+<style>
+:root{
+  --bg:#0B0714;--bg2:#120c1c;--card:rgba(37,25,48,.82);--card2:rgba(24,16,34,.94);
+  --line:rgba(210,166,235,.30);--line2:rgba(226,194,244,.52);
+  --text:#F5F0FA;--muted:#c5b7cf;--soft:#9586a1;--pink:#EC4899;--violet:#a875c6;
+  --neon:#EC4899;--neon-soft:rgba(236,72,153,.28);--neon-glow:rgba(236,72,153,.45);
+  --shadow:0 12px 35px rgba(0,0,0,.35),0 0 25px rgba(236,72,153,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:
+ radial-gradient(ellipse at 50% -10%,rgba(236,72,153,.18),transparent 45%),
+ radial-gradient(ellipse at 0% 85%,rgba(106,62,132,.22),transparent 35%),
+ radial-gradient(ellipse at 100% 60%,rgba(236,72,153,.10),transparent 40%),
+ var(--bg);
+ -webkit-tap-highlight-color:transparent;
+ -webkit-touch-callout:none;
+ -webkit-user-select:none;
+ user-select:none;
+}
+button,input,textarea{font:inherit}
+button{color:inherit}
+.app:before{pointer-events:none !important}
+
+.app{width:min(100%,520px);min-height:100dvh;margin:0 auto;position:relative;padding:26px 19px calc(100px + env(safe-area-inset-bottom));overflow:hidden;z-index:1}
+.app:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 60%),radial-gradient(1.5px 1.5px at 76% 14%,#EC4899 50%,transparent 60%),radial-gradient(1px 1px at 62% 40%,#fff 50%,transparent 60%),radial-gradient(1.5px 1.5px at 25% 72%,#EC4899 50%,transparent 60%),radial-gradient(1px 1px at 88% 81%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 45% 8%,#EC4899 50%,transparent 60%);background-size:190px 190px}
+header,.screen,.bottom-nav{position:relative;z-index:2}
+header{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 25px}
+.brand{font:20px Georgia,serif;letter-spacing:.16em;color:#ead8f1;pointer-events:none}
+.brand span{display:block;font:9px/1.6 Inter,sans-serif;letter-spacing:.23em;color:var(--soft);margin-top:3px}
+.header-action{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.035);color:#e4c9f1;font-size:17px;transition:.2s;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:3}
+.header-action:hover{border-color:var(--neon);box-shadow:0 0 15px var(--neon-soft)}
+.screen{display:none;animation:fade .32s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+h1{font-size:29px;line-height:1.18;margin:0 0 8px}
+h2{font-size:23px;margin:0}
+h3{font-size:20px;margin:0 0 8px}
+p{margin:0}
+.muted{color:var(--muted)}
+.soft{color:var(--soft)}
+.tiny{font-size:10px;color:var(--soft)}
+.caption{font-size:12px;line-height:1.6;color:var(--muted)}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#bda2ca;margin-bottom:10px;pointer-events:none}
+.glass{background:linear-gradient(145deg,rgba(65,46,76,.52),rgba(22,15,31,.94) 64%,rgba(62,39,75,.48));border:1px solid var(--line);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:border-color .25s,box-shadow .25s}
+.glass:hover{border-color:rgba(236,72,153,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 35px rgba(0,0,0,.35),0 0 30px rgba(236,72,153,.12)}
+.primary{width:100%;border:1px solid rgba(235,204,249,.65);border-radius:999px;background:linear-gradient(110deg,#3b2948,#EC4899 52%,#50325d);box-shadow:0 0 23px rgba(236,72,153,.28),inset 0 1px 0 rgba(255,255,255,.28);padding:15px 18px;color:#fff;font-size:13px;letter-spacing:.02em;transition:.2s;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:3}
+.primary:active{transform:scale(.985);filter:brightness(1.12)}
+.primary:hover{box-shadow:0 0 35px rgba(236,72,153,.45),inset 0 1px 0 rgba(255,255,255,.28)}
+.secondary{border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035);padding:11px 15px;color:#e5d8eb;font-size:12px;cursor:pointer;transition:.2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:3}
+.secondary:hover{border-color:var(--neon);box-shadow:0 0 12px var(--neon-soft)}
+.welcome{margin:8px 0 20px;pointer-events:none}
+.welcome .name{font:26px Georgia,serif;margin-bottom:5px}
+.streak{display:flex;align-items:center;gap:12px;padding:13px 15px;margin-bottom:18px;pointer-events:none}
+.streak-icon{font-size:23px;color:#f0a3d4;text-shadow:0 0 12px var(--neon-soft)}
+.streak strong{font:21px Georgia,serif}
+.streak .caption{margin-left:auto;text-align:right;font-size:10px}
+.daily{padding:19px;position:relative;overflow:hidden;margin-bottom:17px;min-height:205px;cursor:pointer;transition:background .4s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:3}
+.daily:after{content:"✳";position:absolute;right:17px;top:17px;font-size:72px;color:rgba(236,72,153,.35);text-shadow:0 0 25px var(--neon);transition:.4s;pointer-events:none;z-index:0}
+.daily:hover:after{color:rgba(236,72,153,.55);text-shadow:0 0 35px var(--neon)}
+.daily .date{font-size:11px;color:#c2b1cb;margin:7px 0 13px}
+.daily .description{max-width:76%;font-size:12px;line-height:1.6;color:#d4c8db;min-height:39px}
+.daily .flip-hint{margin-top:17px;font-size:11px;color:#e9d8f1}
+.daily.flipped{background:linear-gradient(145deg,rgba(120,50,100,.7),rgba(25,16,35,.96))}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:0 0 14px}
+.quick{min-height:104px;padding:15px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;text-align:center;border-radius:19px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(61,42,72,.58),rgba(20,14,28,.94));box-shadow:var(--shadow);cursor:pointer;transition:.25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:3}
+.quick:hover{border-color:rgba(236,72,153,.45);box-shadow:0 0 25px rgba(236,72,153,.15)}
+.quick:active{transform:scale(.98)}
+.quick .symbol{font:27px Georgia,serif;color:#f0a3d4;text-shadow:0 0 15px var(--neon-soft);pointer-events:none}
+.quick span:last-child{font-size:12px;pointer-events:none}
+.section-link{display:flex;align-items:center;justify-content:space-between;padding:16px;margin-top:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:3}
+.section-link strong{font:19px Georgia,serif;font-weight:400;display:block;margin-bottom:5px;pointer-events:none}
+.section-link .arrow{font-size:20px;color:#f0a3d4;transition:.2s;pointer-events:none}
+.section-link:hover .arrow{transform:translateX(4px);text-shadow:0 0 12px var(--neon)}
+.page-title{margin:5px 0 18px;pointer-events:none}
+.page-title h1{font-size:27px}
+.field-label{display:block;font-size:12px;color:#d8cadd;margin:17px 0 8px;pointer-events:none}
+input,textarea{width:100%;border:1px solid rgba(216,177,238,.32);border-radius:14px;background:rgba(9,7,15,.72);color:var(--text);padding:14px 14px;outline:none;transition:.2s;-webkit-user-select:text;user-select:text;touch-action:manipulation;position:relative;z-index:3}
+input:focus,textarea:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(236,72,153,.12),0 0 20px rgba(236,72,153,.08)}
+input::placeholder,textarea::placeholder{color:#8f809a}
+.calculate{margin-top:13px}
+
+/* ==================== МАТРИЦА ==================== */
+.matrix-card{padding:18px;margin-top:18px;text-align:center}
+.matrix-svg{width:100%;max-width:480px;display:block;margin:14px auto 18px;overflow:visible;pointer-events:none}
+.matrix-note{padding:15px;text-align:left;background:rgba(8,6,13,.4);border:1px solid rgba(236,72,153,.2);border-radius:15px}
+.matrix-note strong{font:19px Georgia,serif;display:block;margin-bottom:6px;color:#f5c8e0}
+.matrix-arcana{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.arcana-item{padding:12px;border-radius:14px;background:rgba(8,6,13,.5);border:1px solid rgba(216,177,238,.15);text-align:left;pointer-events:none}
+.arcana-item .arc-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.arcana-item .arc-value{font:17px Georgia,serif;color:#f0d4ea}
+.arcana-item .arc-desc{font-size:10px;line-height:1.4;color:var(--muted);margin-top:4px}
+.arcana-item.center-arc{grid-column:1/-1;border-color:rgba(236,72,153,.35);box-shadow:0 0 20px rgba(236,72,153,.08)}
+
+.blur-wrap{position:relative;margin-top:14px;overflow:hidden;border-radius:20px}
+.blur-content{padding:18px;filter:blur(4px);opacity:.65;user-select:none;pointer-events:none}
+.blur-content h3{margin-bottom:13px}
+.blur-content p{margin:9px 0;font-size:12px}
+.blur-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;background:linear-gradient(180deg,rgba(12,8,19,.25),rgba(12,8,19,.82));z-index:2}
+.blur-overlay h3{font-size:19px;margin-bottom:8px}
+.blur-overlay .primary{max-width:250px;margin-top:14px}
+
+/* ==================== РИТУАЛ ==================== */
+.ritual-card{padding:17px}
+textarea{min-height:150px;resize:vertical;line-height:1.55}
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0 17px}
+.method{padding:13px 5px 12px;border:1px solid var(--line);border-radius:16px;background:rgba(8,6,14,.45);text-align:center;font-size:11px;color:#d5c6dc;cursor:pointer;min-height:85px;transition:.25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:3}
+.method:hover{border-color:rgba(236,72,153,.4);box-shadow:0 0 15px rgba(236,72,153,.1)}
+.method .method-icon{display:block;font-size:22px;margin-bottom:8px;color:#f0a3d4;transition:.3s;pointer-events:none}
+.method.selected{border-color:var(--neon);background:rgba(236,72,153,.12);box-shadow:0 0 20px rgba(236,72,153,.18)}
+.method.selected .method-icon{text-shadow:0 0 15px var(--neon);color:#ff9ecb}
+
+/* Кинематографичный оверлей ритуала */
+.ritual-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(8,5,14,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:hidden}
+.ritual-overlay.show{display:flex}
+.ritual-overlay canvas{width:100%;height:100%;display:block;pointer-events:none}
+.ritual-caption-overlay{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);z-index:3;text-align:center;color:#f0d4ea;font:15px/1.5 Georgia,serif;max-width:88%;padding:0 16px;pointer-events:none;opacity:0;transition:opacity .6s ease}
+.ritual-caption-overlay.show{opacity:1}
+.ritual-caption-overlay .warm{font-size:17px;color:#ffd4e6;margin-bottom:6px;text-shadow:0 0 20px rgba(236,72,153,.5)}
+.ritual-caption-overlay .sub{font-size:12px;color:#c5b7cf}
+.ritual-close{position:absolute;top:calc(18px + env(safe-area-inset-top));right:18px;z-index:4;width:38px;height:38px;border-radius:50%;border:1px solid rgba(236,72,153,.35);background:rgba(20,12,28,.7);color:#e4c9f1;font-size:18px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:flex;align-items:center;justify-content:center;opacity:.7;transition:.2s}
+.ritual-close:hover{opacity:1;border-color:var(--neon);box-shadow:0 0 15px var(--neon-soft)}
+.ritual-close.hidden{display:none}
+
+.support{display:none;margin-top:15px;padding:20px;animation:fade .7s ease;pointer-events:none}
+.support.show{display:block}
+.support h3{margin-bottom:9px;color:#f0d4ea}
+.profile-hero{text-align:center;padding:23px 18px;margin-bottom:15px}
+/* Сфера Ауры вместо аватарки */
+.aura-sphere {
+  width: 90px; height: 90px; margin: 0 auto 15px; border-radius: 50%;
+  position: relative; cursor: pointer;
+  background: radial-gradient(circle at 30% 30%, #fff, var(--aura-color, #a875c6) 40%, transparent 70%);
+  box-shadow: 0 0 25px var(--aura-glow, rgba(168, 117, 198, 0.6)), inset 0 0 15px rgba(255,255,255,0.3);
+  animation: auraPulse 4s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+.aura-sphere:hover { transform: scale(1.05); }
+@keyframes auraPulse {
+  0%, 100% { box-shadow: 0 0 25px var(--aura-glow, rgba(168, 117, 198, 0.6)); }
+  50% { box-shadow: 0 0 40px var(--aura-glow, rgba(168, 117, 198, 0.8)); }
+}
+
+.aura-label { font-size: 11px; color: var(--soft); margin-top: -5px; pointer-events: none; }
+.aura-hint { font-size: 10px; color: var(--muted); opacity: 0.7; margin-top: 4px; pointer-events: none; }
+
+/* Модалка Ауры */
+#auraModal { align-items: center !important; justify-content: center !important; z-index: 100 !important; padding: 20px; }
+.aura-modal-content { width: 90%; max-width: 400px; position: relative; text-align: center; }
+.aura-large-sphere {
+  width: 120px; height: 120px; margin: 0 auto 20px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff, var(--aura-color) 40%, transparent 70%);
+  box-shadow: 0 0 50px var(--aura-glow), inset 0 0 20px rgba(255,255,255,0.4);
+  animation: auraFloat 6s ease-in-out infinite;
+}
+@keyframes auraFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+/* Состояние "Непроявленная аура" */
+.aura-sphere.unmanifested {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), rgba(168, 117, 198, 0.4) 40%, rgba(100, 80, 120, 0.2) 70%);
+  box-shadow: 0 0 25px rgba(168, 117, 198, 0.3), inset 0 0 15px rgba(255,255,255,0.2);
+  animation: auraPulseUnmanifested 4s ease-in-out infinite;
+}
+@keyframes auraPulseUnmanifested {
+  0%, 100% { box-shadow: 0 0 25px rgba(168, 117, 198, 0.3); }
+  50% { box-shadow: 0 0 35px rgba(168, 117, 198, 0.5); }
+}
+
+.aura-large-sphere.unmanifested {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), rgba(168, 117, 198, 0.4) 40%, rgba(100, 80, 120, 0.2) 70%);
+  box-shadow: 0 0 50px rgba(168, 117, 198, 0.3), inset 0 0 20px rgba(255,255,255,0.2);
+}
+.aura-selector { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.aura-dot {
+  width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.aura-dot:hover { transform: scale(1.2); }
+.aura-dot.active { border-color: #fff; box-shadow: 0 0 10px currentColor; }
+.profile-name{font:24px Georgia,serif;margin-bottom:5px}
+.profile-menu{padding:4px 16px;margin-bottom:15px}
+.menu-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid rgba(220,190,235,.12);font-size:12px;color:#e1d5e7;pointer-events:none}
+.menu-row:last-child{border:0}
+.menu-row span:first-child{display:flex;gap:11px;align-items:center}
+.menu-row .mi{font-size:16px;color:#f0a3d4}
+.consult{padding:19px}
+.consult h3{font-size:20px;margin-bottom:8px}
+.consult .primary{margin-top:15px}
+.saved-list{display:grid;gap:8px;margin-top:10px}
+.saved-item{padding:12px 14px;font-size:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.empty{font-size:12px;color:var(--soft);padding:12px 0;pointer-events:none}
+
+.bottom-nav{position:fixed;z-index:50;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);background:rgba(12,8,19,.94);border-top:1px solid rgba(236,72,153,.18);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.nav-btn{border:0;background:none;color:#91849a;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;cursor:pointer;transition:.2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:51;min-height:48px;justify-content:center}
+.nav-btn .nav-icon{font-size:19px;line-height:1;pointer-events:none}
+.nav-btn.active{color:#f5d0e8}
+.nav-btn.active .nav-icon{text-shadow:0 0 15px #EC4899}
+.nav-btn:hover{color:#e0c0d8}
+.toast{position:fixed;z-index:300;left:50%;bottom:95px;transform:translateX(-50%);background:#2b1d35;border:1px solid rgba(236,72,153,.3);border-radius:14px;padding:11px 15px;font-size:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center}
+.toast.show{opacity:1;box-shadow:0 0 25px rgba(236,72,153,.25)}
+@media(min-width:700px){body{padding:25px 0}.app{min-height:850px;border:1px solid rgba(236,72,153,.18);border-radius:30px;box-shadow:0 25px 80px #000,0 0 50px rgba(236,72,153,.08);overflow:hidden}.bottom-nav{bottom:25px;border-radius:0 0 30px 30px}}
+@media(max-width:360px){.app{padding-left:14px;padding-right:14px}.daily{padding:16px}.daily:after{font-size:58px}.methods{gap:5px}.method{font-size:10px}.matrix-arcana{grid-template-columns:1fr}}
+:root{
+  --bg:#0B0714;--bg2:#120c1c;
+  /* Обновленное стекло с более глубоким размытием */
+  --card:rgba(30, 20, 45, 0.65); 
+  --card-border:rgba(255, 255, 255, 0.08);
+  --line:rgba(210,166,235,.30);--line2:rgba(226,194,244,.52);
+  --text:#F5F0FA;--muted:#c5b7cf;--soft:#9586a1;--pink:#EC4899;--violet:#a875c6;
+  --neon:#EC4899;--neon-soft:rgba(236,72,153,.28);--neon-glow:rgba(236,72,153,.45);
+  --shadow:0 20px 50px rgba(0,0,0,.5), 0 0 30px rgba(236,72,153,.05);
+}
+
+/* Живой фон (контейнер для туманностей) */
+.cosmos-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #1a0f2e 0%, #0B0714 100%);
+}
+.nebula {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4;
+  background: radial-gradient(circle, var(--neon) 0%, transparent 70%);
+  will-change: transform, opacity;
+}
+.star {
+  position: absolute; background: #fff; border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+/* Обновленное стекло (Glassmorphism Premium) */
+.glass {
+  background: linear-gradient(160deg, rgba(40, 28, 60, 0.7), rgba(15, 10, 25, 0.85));
+  border: 1px solid var(--card-border);
+  border-top: 1px solid rgba(255, 255, 255, 0.15); /* Световой блик сверху */
+  border-radius: 24px;
+  box-shadow: 
+    0 20px 40px rgba(0,0,0,0.4), 
+    inset 0 0 20px rgba(236, 72, 153, 0.03);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.glass:hover {
+  border-color: rgba(236, 72, 153, 0.3);
+  box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 30px rgba(236, 72, 153, 0.1);
+}
+
+/* Нижнее меню */
+.bottom-nav {
+  position:fixed; z-index:50; bottom:0; left:50%; transform:translateX(-50%);
+  width:min(100%,520px); padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+  display:grid; grid-template-columns:repeat(4,1fr);
+  background: rgba(15, 10, 25, 0.85); /* Более прозрачный фон */
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+}
+/* Делаем фон приложения прозрачным, чтобы просвечивал космос */
+html, body, .app { background: transparent !important; }
+.app::before, .app::after { display: none !important; }
+
+/* Усиливаем видимость туманностей и звёзд */
+.cosmos-bg { z-index: -1 !important; }
+.nebula { opacity: 0.65 !important; filter: blur(65px) !important; }
+
+/* Настоящее дорогое матовое стекло с неоновым бликом */
+.glass, .card, [class*="card"] {
+  background: linear-gradient(145deg, rgba(45, 28, 70, 0.42), rgba(18, 11, 30, 0.55)) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-top: 1px solid rgba(236, 72, 153, 0.45) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), inset 0 1px 12px rgba(236, 72, 153, 0.12) !important;
+}
+.app, .app > div, .screen, main, section {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+.cosmos-bg { z-index: 0 !important; }
+.app { position: relative; z-index: 1; }
+
+/* Убираем глухой фон со всех вкладок */
+[data-screen], .screen, .view, .tab-content, .page, .wrapper {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Единое дорогое матовое стекло для ВСЕХ карточек во всех разделах */
+.glass, .card, .panel, .box, .block, .item,
+[class*="card"], [class*="panel"], [class*="box"], [class*="block"] {
+  background: linear-gradient(145deg, rgba(45, 28, 70, 0.42), rgba(18, 11, 30, 0.55)) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-top: 1px solid rgba(236, 72, 153, 0.45) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), inset 0 1px 12px rgba(236, 72, 153, 0.12) !important;
+}
+
+/* Чтобы кружки внутри самой Матрицы судьбы не ломались от обводки */
+svg, svg * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+/* === ЕДИНЫЙ СТИЛЬ СТЕКЛА ДЛЯ ВСЕХ ЭКРАНОВ === */
+.glass, .daily, .quick, .method, input, textarea {
+  background: linear-gradient(165deg, rgba(35, 24, 50, 0.75), rgba(18, 12, 28, 0.85));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(236, 72, 153, 0.25); /* Розовый блик */
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease;
+}
+
+/* Убираем старый фон у специфичных элементов, чтобы стекло работало */
+.daily.flipped { background: linear-gradient(165deg, rgba(60, 30, 60, 0.8), rgba(25, 16, 35, 0.9)); }
+.method.selected { 
+  background: rgba(236, 72, 153, 0.15); 
+  border-color: var(--neon); 
+  box-shadow: 0 0 25px rgba(236, 72, 153, 0.2);
+}
+
+/* Поля ввода теперь тоже в стиле стекла */
+input, textarea {
+  background: rgba(10, 8, 18, 0.6);
+  color: #fff;
+}
+input:focus, textarea:focus {
+  background: rgba(20, 15, 30, 0.8);
+  border-color: var(--neon);
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.15);
+}
+
+/* Анимация появления для GSAP (начальное состояние) */
+/* Меняем палитру с розового на дорогой серебристо-лавандовый космос */
+:root {
+  --pink: #a78bfa !important;
+  --neon: #8b5cf6 !important;
+  --neon-soft: rgba(139, 92, 246, 0.22) !important;
+  --neon-glow: rgba(167, 139, 250, 0.35) !important;
+}
+
+.cosmos-bg {
+  background: radial-gradient(circle at 50% 30%, #16122b 0%, #07060f 100%) !important;
+}
+.nebula {
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.55) 0%, rgba(56, 189, 248, 0.15) 45%, transparent 70%) !important;
+}
+
+/* Настоящее дорогое хрустальное стекло без розовой обводки */
+.glass, .daily, .quick, .method, .card, .panel, .profile-hero, .profile-menu, .ritual-card, .streak, .consult, input, textarea {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(18, 16, 36, 0.52) 100%) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+}
+/* Благородный аметистово-лиловый космос (без синевы и без кислотного розового) */
+:root {
+  --pink: #d946ef !important;
+  --neon: #c084fc !important;
+  --neon-soft: rgba(192, 132, 252, 0.25) !important;
+  --neon-glow: rgba(217, 70, 239, 0.38) !important;
+}
+
+.cosmos-bg {
+  background: radial-gradient(circle at 50% 25%, #1d0e2e 0%, #090410 100%) !important;
+}
+.nebula {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.5) 0%, rgba(217, 70, 239, 0.2) 50%, transparent 72%) !important;
+}
+
+/* Сатиновая лилово-фиолетовая обводка и хрустальное стекло */
+.glass, .daily, .quick, .method, .card, .panel, .profile-hero, .profile-menu, .ritual-card, .streak, .consult, input, textarea {
+  background: linear-gradient(155deg, rgba(192, 132, 252, 0.09) 0%, rgba(19, 10, 32, 0.56) 100%) !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+  border: 1px solid rgba(216, 180, 254, 0.22) !important;
+  border-top: 1px solid rgba(232, 121, 249, 0.48) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 10px rgba(216, 180, 254, 0.12) !important;
+}
+/* Возвращаем красивую подсветку и отклик при наведении и нажатии */
+.glass, .daily, .quick, .method, .card, .panel, .ritual-card, .consult, button {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.glass:hover, .daily:hover, .quick:hover, .method:hover, .card:hover, .panel:hover, .ritual-card:hover, .consult:hover, button:hover,
+.quick:active, .method:active, .ritual-card:active, button:active {
+  border-color: rgba(232, 121, 249, 0.65) !important;
+  border-top-color: rgba(245, 208, 254, 0.9) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6), 0 0 22px rgba(217, 70, 239, 0.28), inset 0 1px 14px rgba(232, 121, 249, 0.22) !important;
+  transform: translateY(-2px);
+}
+/* Убираем квадратную рамку при наведении на кнопки нижнего меню */
+.nav-btn, .nav-btn:hover, .nav-btn:active {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  transform: none !important;
+}
+/* Стили для контента внутри модалок */
+/* Центрирование всех модалок */
+#savedModal, #historyModal, #cardDetailModal {
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 100 !important; /* Выше bottom-nav (50) */
+  padding: 20px;
+}
+
+#savedModal.show #savedModalContent,
+#historyModal.show > .glass,
+#cardDetailModal.show > .glass {
+  transform: translateY(0);
+}
+
+/* Убираем старое прилипание к низу */
+#savedModal #savedModalContent {
+  width: 90%;
+  max-width: 400px;
+  max-height: 75vh;
+  border-radius: 24px;
+  position: relative;
+  transform: translateY(0);
+}
+
+/* Сетка миниатюр карт */
+.saved-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.saved-card-mini {
+  aspect-ratio: 2/3; /* Соотношение карты Таро */
+  background: linear-gradient(145deg, rgba(60, 40, 80, 0.8), rgba(20, 15, 30, 0.9));
+  border: 1px solid rgba(236, 72, 153, 0.3);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.saved-card-mini:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.2);
+  border-color: rgba(236, 72, 153, 0.5);
+}
+
+.saved-card-mini::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(236, 72, 153, 0.15), transparent 50%);
+  pointer-events: none;
+}
+
+.card-mini-symbol {
+  font-size: 32px;
+  color: #f0a3d4;
+  text-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
+  margin-bottom: 6px;
+  font-family: Georgia, serif;
+}
+
+.card-mini-name {
+  font-size: 10px;
+  color: var(--text);
+  text-align: center;
+  line-height: 1.3;
+  font-family: Georgia, serif;
+}
+
+/* Кнопка закрытия ✕ */
+.modal-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 72, 153, 0.3);
+  background: rgba(20, 12, 28, 0.7);
+  color: #e4c9f1;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: all 0.2s;
+}
+
+.modal-close-btn:hover {
+  border-color: var(--neon);
+  box-shadow: 0 0 12px var(--neon-soft);
+  background: rgba(236, 72, 153, 0.15);
+}
+.saved-card-item { 
+  padding: 12px; 
+  border-bottom: 1px solid rgba(255,255,255,0.1); 
+  cursor: pointer; 
+  transition: background .2s;
+}
+.saved-card-item:hover { background: rgba(255,255,255,0.05); }
+.saved-card-item:last-child { border-bottom: none; }
+.saved-card-header { display:flex; justify-content:space-between; font-size:11px; color:var(--soft); margin-bottom:4px; }
+.saved-card-name { font-family: Georgia, serif; font-size: 15px; color: var(--text); }
+.saved-card-preview { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+/* Детальный просмотр одной карты */
+#cardDetailModal .glass { max-height: 80vh; overflow-y: auto; }
+.ritual-overlay.show { opacity: 1 !important; pointer-events: auto !important; }
+.ritual-overlay.show > * { opacity: 1 !important; transform: none !important; }
+/* Убираем матрёшку из квадратов в модалках карт */
+#savedModalList {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+#savedModalList > * {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+}
+#savedModalList > * *,
+#cardDetailModal .glass > div {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+/* Чистые миниатюры без квадратов внутри */
+.card-mini-symbol,
+.card-mini-name {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+#savedModalList {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  justify-content: flex-start !important;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+.saved-card-mini {
+  width: 96px !important;
+  min-height: 132px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 12px 8px !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+/* Убираем чёрную иконку календаря в поле даты */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none !important;
+  -webkit-appearance: none !important;
+}
+/* Выравниваем отступы в модалке Ауры */
+.aura-modal-content {
+  padding: 28px 22px 32px !important;
+}
+#modalAuraSphere {
+  margin: 22px auto 18px !important;
+}
+#auraSelectorGrid {
+  margin-top: 14px !important;
+  padding-bottom: 4px !important;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">DIGITAL UNIVERSE<span>ПРОСТРАНСТВО ДЛЯ СЕБЯ</span></div>
+        <!-- Кнопка настроек перенесена в профиль -->
+  </header>
+
+  <main>
+    <section class="screen active" id="home">
+      <div class="welcome">
+        <div class="eyebrow">ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО</div>
+        <div class="name">Добро пожаловать<span class="muted">, <span id="homeName">Арина</span></span></div>
+        <p class="caption">Небольшая пауза, чтобы услышать себя.</p>
+      </div>
+      <div class="glass streak">
+        <div class="streak-icon">✧</div><div><strong id="streakCount">1</strong><div class="tiny">день подряд</div></div>
+        <div class="caption">Ты уже делаешь<br>что-то важное для себя</div>
+      </div>
+      <div class="glass daily" id="dailyCard" data-action="flip-card" role="button" tabindex="0" aria-label="Перевернуть карту дня">
+        <div class="eyebrow">ТВОЯ КАРТА ДНЯ</div>
+        <h2 class="serif" id="dailyTitle">Звезда</h2>
+        <div class="date" id="dailyDate"></div>
+        <p class="description" id="dailyDescription">Сегодня можно позволить себе верить в постепенные перемены.</p>
+        <div class="flip-hint" id="flipHint">Нажми, чтобы перевернуть карту ↗</div>
+      </div>
+      <div id="saveCardWrap" style="margin:-6px 0 16px">
+        <button class="secondary" type="button" id="saveCardBtn">Сохранить карту</button>
+      </div>
+      <div class="eyebrow">БЫСТРЫЙ ДОСТУП</div>
+      <div class="quick-grid">
+        <button class="quick" data-go="matrix"><span class="symbol">◎</span><span>Матрица судьбы</span></button>
+        <button class="quick" data-action="tarot"><span class="symbol">✧</span><span>Таро</span></button>
+        <button class="quick" data-action="astrology"><span class="symbol">☾</span><span>Астрология</span></button>
+        <button class="quick" data-go="release"><span class="symbol">◇</span><span>Пространство для себя</span></button>
+      </div>
+      <div class="glass section-link" data-go="profile"><div><strong>Твой профиль</strong><span class="caption">Сохранённые карты и личные настройки</span></div><span class="arrow">→</span></div>
+    </section>
+
+    <section class="screen" id="matrix">
+      <div class="page-title"><div class="eyebrow">САМОПОЗНАНИЕ</div><h1>Матрица судьбы</h1><p class="caption">Введи дату рождения, чтобы получить символический расчёт по методу 22 арканов.</p></div>
+      <div class="glass" style="padding:18px">
+        <label class="field-label" for="birthDate">Дата рождения</label>
+        <input id="birthDate" type="date" max="2026-12-31">
+        <button class="primary calculate" data-action="calculate">Рассчитать матрицу</button>
+      </div>
+      <div id="matrixResult" style="display:none">
+        <div class="glass matrix-card">
+          <div class="eyebrow">ТВОЯ МАТРИЦА</div>
+          <svg class="matrix-svg" viewBox="0 0 560 560" role="img" aria-label="Классическая матрица судьбы — октаграмма">
+            <defs>
+              <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(236,72,153,.28)"/>
+                <stop offset="70%" stop-color="rgba(236,72,153,.05)"/>
+                <stop offset="100%" stop-color="rgba(236,72,153,0)"/>
+              </radialGradient>
+              <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="2.6" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <rect x="0" y="0" width="560" height="560" fill="url(#glowGrad)" opacity=".6" pointer-events="none"/>
+
+            <rect x="80" y="80" width="400" height="400" fill="none" stroke="rgba(255,150,205,.95)" stroke-width="2.2" filter="url(#neonGlow)" pointer-events="none"/>
+            <polygon points="280,20 540,280 280,540 20,280" fill="none" stroke="rgba(255,150,205,.95)" stroke-width="2.2" filter="url(#neonGlow)" pointer-events="none"/>
+
+            <circle cx="280" cy="280" r="190" fill="none" stroke="rgba(255,150,205,.55)" stroke-width="1.5" filter="url(#softGlow)" pointer-events="none"/>
+            <circle cx="280" cy="280" r="150" fill="none" stroke="rgba(255,150,205,.28)" stroke-width="1" pointer-events="none"/>
+
+            <line x1="280" y1="20" x2="280" y2="540" stroke="rgba(255,150,205,.55)" stroke-width="1.4" pointer-events="none"/>
+            <line x1="20" y1="280" x2="540" y2="280" stroke="rgba(255,150,205,.55)" stroke-width="1.4" pointer-events="none"/>
+
+            <line x1="80" y1="80" x2="480" y2="480" stroke="rgba(255,150,205,.5)" stroke-width="1.4" stroke-dasharray="6 6" pointer-events="none"/>
+            <line x1="480" y1="80" x2="80" y2="480" stroke="rgba(255,150,205,.5)" stroke-width="1.4" stroke-dasharray="6 6" pointer-events="none"/>
+
+           <text x="230" y="330" dy="-4" font-size="7.2" letter-spacing="0.3" fill="rgba(255,190,225,1)" font-family="Inter,sans-serif" font-weight="700" transform="rotate(-45 230 330)" text-anchor="middle" pointer-events="none">линия мужского рода</text>
+<text x="330" y="230" dy="-4" font-size="7.2" letter-spacing="0.3" fill="rgba(255,190,225,1)" font-family="Inter,sans-serif" font-weight="700" transform="rotate(-45 330 230)" text-anchor="middle" pointer-events="none">линия женского рода</text>
+
+            <!-- Линия любви и финансов: строго от C_inner (417,280) до D_inner (280,417) -->
+            <line x1="417" y1="280" x2="280" y2="417" stroke="rgba(255,150,205,.85)" stroke-width="1.6" stroke-dasharray="5 5" pointer-events="none"/>
+
+            <!-- Иконки над Love (75%) и Money (25%) -->
+            <text x="314" y="361" font-size="16" fill="#ffb3d9" text-anchor="middle" pointer-events="none">❤️</text>
+            <text x="383" y="292" font-size="16" fill="#ffb3d9" text-anchor="middle" pointer-events="none">💲</text>
+
+            <g font-family="Georgia,serif" pointer-events="none">
+              <!-- Внешние углы -->
+              <circle cx="80" cy="280" r="19" fill="#2a1838" stroke="#ff9ecb" stroke-width="2.2" filter="url(#softGlow)"/>
+              <text id="vA" x="80" y="280" font-size="15" fill="#fff0f8" font-weight="bold" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <circle cx="280" cy="80" r="19" fill="#2a1838" stroke="#ff9ecb" stroke-width="2.2" filter="url(#softGlow)"/>
+              <text id="vB" x="280" y="80" font-size="15" fill="#fff0f8" font-weight="bold" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <circle cx="480" cy="280" r="19" fill="#2a1838" stroke="#ff9ecb" stroke-width="2.2" filter="url(#softGlow)"/>
+              <text id="vC" x="480" y="280" font-size="15" fill="#fff0f8" font-weight="bold" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <circle cx="280" cy="480" r="19" fill="#2a1838" stroke="#ff9ecb" stroke-width="2.2" filter="url(#softGlow)"/>
+              <text id="vD" x="280" y="480" font-size="15" fill="#fff0f8" font-weight="bold" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- Центр E -->
+              <circle cx="280" cy="280" r="24" fill="#593b68" stroke="#ff9ecb" stroke-width="2.6" filter="url(#neonGlow)"/>
+              <text id="vE" x="280" y="280" font-size="17" font-weight="bold" fill="#ffcce4" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- Родовые углы -->
+              <circle cx="129" cy="129" r="16" fill="#2a1838" stroke="#ffb3d9" stroke-width="1.8" filter="url(#softGlow)"/>
+              <text id="vTL" x="129" y="129" font-size="12" fill="#ffe0f0" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <circle cx="431" cy="129" r="16" fill="#2a1838" stroke="#ffb3d9" stroke-width="1.8" filter="url(#softGlow)"/>
+              <text id="vTR" x="431" y="129" font-size="12" fill="#ffe0f0" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <circle cx="431" cy="431" r="16" fill="#2a1838" stroke="#ffb3d9" stroke-width="1.8" filter="url(#softGlow)"/>
+              <text id="vBR" x="431" y="431" font-size="12" fill="#ffe0f0" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <circle cx="129" cy="431" r="16" fill="#2a1838" stroke="#ffb3d9" stroke-width="1.8" filter="url(#softGlow)"/>
+              <text id="vBL" x="129" y="431" font-size="12" fill="#ffe0f0" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- ЛЕВЫЙ ЛУЧ: A_outer(115) → A_ref(160) → A_inner(220) -->
+              <circle cx="115" cy="280" r="14" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.4"/>
+              <text id="vA1" x="115" y="280" font-size="11" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="160" cy="280" r="12" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.2"/>
+              <text id="vA2" x="160" y="280" font-size="10" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="220" cy="280" r="10" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.1"/>
+              <text id="vA3" x="220" y="280" font-size="9" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- ВЕРХНИЙ ЛУЧ: B_outer(115) → B_ref(160) → B_inner(220) -->
+              <circle cx="280" cy="115" r="14" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.4"/>
+              <text id="vB1" x="280" y="115" font-size="11" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="280" cy="160" r="12" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.2"/>
+              <text id="vB2" x="280" y="160" font-size="10" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="280" cy="220" r="10" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.1"/>
+              <text id="vB3" x="280" y="220" font-size="9" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- ПРАВЫЙ ЛУЧ: E → C_center2(316) → C_center1(339) → [gap] → C_inner(417) → C_outer(446) → C -->
+              <circle cx="316" cy="280" r="10" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.1"/>
+              <text id="vC_center2" x="316" y="280" font-size="9" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="339" cy="280" r="11" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.2"/>
+              <text id="vC_center1" x="339" y="280" font-size="10" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="417" cy="280" r="14" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.4"/>
+              <text id="vC_inner" x="417" y="280" font-size="11" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="446" cy="280" r="13" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.3"/>
+              <text id="vC_outer" x="446" y="280" font-size="10" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- НИЖНИЙ ЛУЧ: D(480) → D_outer(446) → D_inner(417) → [gap] → E -->
+              <circle cx="280" cy="446" r="13" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.3"/>
+              <text id="vD_outer" x="280" y="446" font-size="10" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="280" cy="417" r="14" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.4"/>
+              <text id="vD_inner" x="280" y="417" font-size="11" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- РОДОВЫЕ ДИАГОНАЛИ: X_outer (вплотную к X) → X_inner (глубже к E) -->
+              <!-- TL: TL_outer(151,151) → TL_inner(170,170) -->
+              <circle cx="151" cy="151" r="13" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.3"/>
+              <text id="vTL_outer" x="151" y="151" font-size="10" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="170" cy="170" r="11" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.2"/>
+              <text id="vTL_inner" x="170" y="170" font-size="9" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- TR: TR_outer(409,151) → TR_inner(390,170) -->
+              <circle cx="409" cy="151" r="13" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.3"/>
+              <text id="vTR_outer" x="409" y="151" font-size="10" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="390" cy="170" r="11" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.2"/>
+              <text id="vTR_inner" x="390" y="170" font-size="9" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- BR: BR_outer(409,409) → BR_inner(390,390) -->
+              <circle cx="409" cy="409" r="13" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.3"/>
+              <text id="vBR_outer" x="409" y="409" font-size="10" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="390" cy="390" r="11" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.2"/>
+              <text id="vBR_inner" x="390" y="390" font-size="9" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- BL: BL_outer(151,409) → BL_inner(170,390) -->
+              <circle cx="151" cy="409" r="13" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.3"/>
+              <text id="vBL_outer" x="151" y="409" font-size="10" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+              <circle cx="170" cy="390" r="11" fill="#1a1024" stroke="#e0c0f0" stroke-width="1.2"/>
+              <text id="vBL_inner" x="170" y="390" font-size="9" fill="#f5e0ff" font-weight="600" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <!-- ЛИНИЯ ЛЮБВИ И ФИНАНСОВ: Money(25%) → M_mid(50%) → Love(75%) -->
+              <!-- Money: (383,314), M_mid: (349,349), Love: (314,383) -->
+              <circle cx="383" cy="314" r="10" fill="#1a1024" stroke="#ff6b9d" stroke-width="1.4"/>
+              <text id="vMoney" x="383" y="314" font-size="9" fill="#ffd4e6" font-weight="700" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <circle cx="349" cy="349" r="10" fill="#1a1024" stroke="#EC4899" stroke-width="1.6"/>
+              <text id="vM" x="349" y="349" font-size="9" fill="#ffcce4" font-weight="700" text-anchor="middle" dominant-baseline="central">1</text>
+
+              <circle cx="314" cy="383" r="10" fill="#1a1024" stroke="#ff6b9d" stroke-width="1.4"/>
+              <text id="vLove" x="314" y="383" font-size="9" fill="#ffd4e6" font-weight="700" text-anchor="middle" dominant-baseline="central">1</text>
+            </g>
+          </svg>
+          <div class="matrix-note"><strong id="arcanaName">VI — Влюблённые</strong><p class="caption" id="arcanaText">Тема выбора, ценностей и близости. Обрати внимание на решения, которые помогают оставаться в согласии с собой.</p></div>
+          <div class="matrix-arcana" id="matrixArcana"></div>
+        </div>
+        <div class="blur-wrap glass">
+          <div class="blur-content"><h3>Твоя расширенная карта</h3><p>Финансы и внутренние опоры</p><p>Отношения и личные границы</p><p>Предназначение и таланты</p></div>
+          <div class="blur-overlay"><h3>Полная расшифровка</h3><p class="caption">Финансы · Отношения · Предназначение</p><button class="primary" data-action="unlock">Открыть полный разбор</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="release">
+      <div class="page-title"><div class="eyebrow">БЕРЕЖНОЕ ВНИМАНИЕ К СЕБЕ</div><h1>Пространство для себя</h1><p class="caption">Здесь можно остановиться и дать мыслям немного места.</p></div>
+      <div class="glass ritual-card">
+        <label class="field-label" for="worry">Напиши всё, что тебя беспокоит...</label>
+        <textarea id="worry" placeholder="Не обязательно подбирать слова. Пиши так, как чувствуешь."></textarea>
+        <div class="field-label">Выбери способ отпустить</div>
+        <div class="methods">
+          <button class="method selected" data-method="burn" data-action="method"><span class="method-icon">♨</span>Сжечь</button>
+          <button class="method" data-method="water" data-action="method"><span class="method-icon">≈</span>Растворить<br>в воде</button>
+          <button class="method" data-method="space" data-action="method"><span class="method-icon">✧</span>Отпустить<br>в космос</button>
+        </div>
+        <button class="primary" data-action="ritual">Начать ритуал</button>
+      </div>
+      <div class="glass support" id="supportMessage"><h3>Небольшое напоминание</h3><p class="caption" id="supportText">Тебе не нужно решать всё прямо сейчас. Иногда первый шаг — признать, что тебе непросто, и отнестись к себе с заботой. Сделай спокойный вдох. Ты заслуживаешь бережного отношения, в том числе от самой себя.</p></div>
+      <p class="tiny" style="margin:15px 3px 0;line-height:1.5;pointer-events:none">Это символическое упражнение для саморефлексии, а не психологическая консультация или замена профессиональной помощи.</p>
+    </section>
+
+    <section class="screen" id="profile">
+      <div class="page-title"><div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div><h1>Профиль</h1></div>
+      <div class="glass profile-hero" style="padding-bottom: 25px;">
+        <div id="userAuraSphere" class="aura-sphere" data-action="open-aura-modal"></div>
+        <div class="profile-name" id="profileName">Арина</div>
+        <div class="aura-label" id="currentAuraName">Загрузка ауры...</div>
+        <div class="aura-hint">Нажми, чтобы узнать значение</div>
+        <p class="caption" id="profileBirth" style="margin-top: 10px;">Дата рождения не указана</p>
+        <button class="secondary" style="margin-top: 13px" data-action="edit-profile">Изменить данные</button>
+      </div>
+           <!-- Разделенные кнопки-карточки -->
+      <div style="display:grid; gap:10px; margin-bottom:15px;">
+        <div class="glass section-link" data-action="open-saved-modal" style="margin:0; padding:16px; cursor:pointer;">
+          <div><strong>Сохранённые карты</strong><span class="caption" id="savedCountLabel">Нет сохраненных</span></div>
+          <span class="arrow">→</span>
+        </div>
+        
+        <div class="glass section-link" data-action="show-history" style="margin:0; padding:16px; cursor:pointer;">
+          <div><strong>История активности</strong><span class="caption">Твоя статистика и стрики</span></div>
+          <span class="arrow">→</span>
+        </div>
+        
+        <div class="glass section-link" data-action="open-settings" style="margin:0; padding:16px; cursor:pointer;">
+          <div><strong>Настройки</strong><span class="caption">Язык, уведомления и данные</span></div>
+          <span class="arrow">→</span>
+        </div>
+      </div>
+      <div class="glass consult">
+        <div class="eyebrow">ПОДДЕРЖКА И ДИАЛОГ</div>
+        <h3>Личная консультация</h3>
+        <p class="caption">Возможность обсудить свой запрос конфиденциально. Формат и квалификация специалиста уточняются до записи.</p>
+        <button class="primary" data-action="telegram">Написать в Telegram ↗</button>
+      </div>
+    </section>
+<!-- Модальное окно сохраненных карт -->
+<div id="savedModal" class="ritual-overlay" style="background:rgba(8,5,14,.6); backdrop-filter:blur(5px);">
+  <div class="glass" id="savedModalContent">
+    <button class="modal-close-btn" data-action="close-saved-modal">✕</button>
+    <div style="padding:20px; padding-top:45px;">
+      <h3 style="margin:0 0 5px; font-size:18px;">Твои карты</h3>
+      <p class="caption" style="margin-bottom:15px;">Нажми на карту, чтобы увидеть послание</p>
+      <div id="savedModalList" class="saved-cards-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Заглушка Истории -->
+<div id="historyModal" class="ritual-overlay" style="background:rgba(8,5,14,.6); backdrop-filter:blur(5px);">
+  <div class="glass" style="padding:30px; text-align:center; width:90%; max-width:320px; position:relative;">
+    <button class="modal-close-btn" data-action="close-history-modal">✕</button>
+    <div style="padding-top:20px;">
+      <div style="font-size:48px; margin-bottom:15px; color:#f0a3d4; text-shadow:0 0 20px rgba(236,72,153,.4);">◷</div>
+      <h3 style="margin-bottom:10px;">Скоро в обновлении</h3>
+      <p class="caption">Мы добавим детальную статистику и огненные стрики в следующей версии.</p>
+      <button class="primary" style="margin-top:20px;" data-action="close-history-modal">Понятно</button>
+    </div>
+  </div>
+</div>
+<!-- Детальный просмотр карты -->
+<div id="cardDetailModal" class="ritual-overlay" style="background:rgba(8,5,14,.6); backdrop-filter:blur(5px);">
+  <div class="glass" style="width:90%; max-width:400px; padding:25px; position:relative;">
+    <button class="modal-close-btn" data-action="close-detail-modal">✕</button>
+    <div style="padding-top:35px;">
+      <div class="eyebrow">СОХРАНЁННАЯ КАРТА</div>
+      <div class="glass" style="padding:30px; text-align:center; margin:15px 0; background:linear-gradient(145deg, rgba(60, 40, 80, 0.8), rgba(20, 15, 30, 0.9));">
+        <div id="detailCardSymbol" style="font-size:64px; color:#f0a3d4; text-shadow:0 0 25px rgba(236,72,153,.5); margin-bottom:15px; font-family:Georgia,serif;">✧</div>
+        <h2 class="serif" id="detailCardName" style="margin:0; font-size:22px;"></h2>
+      </div>
+      <div class="tiny" id="detailCardDate" style="margin-bottom:15px; text-align:center;"></div>
+      <div class="glass" style="padding:18px; background:rgba(0,0,0,0.2); border:none;">
+        <p id="detailCardDesc" style="font-size:13px; line-height:1.7; color:var(--text);"></p>
+      </div>
+      <button class="primary" style="margin-top:20px;" data-action="close-detail-modal">Закрыть</button>
+    </div>
+  </div>
+</div>
+<!-- Модалка Ауры -->
+<div id="auraModal" class="ritual-overlay" style="background:rgba(8,5,14,.6); backdrop-filter:blur(5px);">
+  <div class="glass aura-modal-content" style="padding: 28px 22px 32px;">
+    <button class="modal-close-btn" data-action="close-aura-modal">✕</button>
+    <div>
+      <div class="eyebrow">ТВОЯ ЭНЕРГИЯ</div>
+      <div id="modalAuraSphere" class="aura-large-sphere" style="margin: 22px auto 18px;"></div>
+      <h2 class="serif" id="modalAuraName" style="margin-bottom: 15px;"></h2>
+      <p class="caption" id="modalAuraDesc" style="font-size: 13px; line-height: 1.6; padding: 0 10px;"></p>
+      <button class="primary" id="goToMatrixBtn" style="margin-top: 20px; display: none;" data-action="close-aura-modal">Перейти в Матрицу</button>
+    </div>
+  </div>
+</div>
+<!-- Модалка подтверждения даты -->
+<div id="confirmDateModal" class="ritual-overlay" style="background:rgba(8,5,14,.6); backdrop-filter:blur(5px);">
+  <div class="glass aura-modal-content" style="padding: 28px 22px 32px; max-width: 340px;">
+    <button class="modal-close-btn" data-action="close-confirm-modal">✕</button>
+    <div>
+      <div class="eyebrow">ПОДТВЕРЖДЕНИЕ</div>
+      <h2 class="serif" style="margin: 15px 0; font-size: 18px;">Проверьте дату рождения</h2>
+      <p class="caption" id="confirmDateText" style="font-size: 13px; line-height: 1.6; margin-bottom: 20px;"></p>
+      <p class="tiny" style="color: #ff6b9d; margin-bottom: 20px;">⚠️ Матрица рассчитывается один раз. Изменить дату после будет нельзя.</p>
+      <div style="display:grid; gap:10px;">
+        <button class="primary" data-action="confirm-calculation">Да, всё верно</button>
+        <button class="secondary" data-action="close-confirm-modal">Изменить дату</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка приглашения друга -->
+<div id="inviteFriendModal" class="ritual-overlay" style="background:rgba(8,5,14,.6); backdrop-filter:blur(5px);">
+  <div class="glass aura-modal-content" style="padding: 28px 22px 32px; max-width: 340px;">
+    <button class="modal-close-btn" data-action="close-invite-modal">✕</button>
+    <div>
+      <div class="eyebrow">ПРИГЛАСИТЬ ДРУГА</div>
+      <h2 class="serif" style="margin: 15px 0; font-size: 18px;">Расчёт уже выполнен</h2>
+      <p class="caption" style="font-size: 13px; line-height: 1.6; margin-bottom: 20px;">Хотите рассчитать матрицу своему другу? Пригласите его в приложение — и вам, и ему будет скидка 20% на полный расчёт!</p>
+      <div style="display:grid; gap:10px;">
+        <button class="primary" data-action="share-app">Пригласить друга ↗</button>
+        <button class="secondary" data-action="close-invite-modal">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+  </main>
+</div>
+
+<!-- Кинематографичный оверлей ритуала -->
+<div class="ritual-overlay" id="ritualOverlay">
+  <canvas id="ritualCanvas"></canvas>
+  <button class="ritual-close hidden" id="ritualClose" aria-label="Закрыть">✕</button>
+  <div class="ritual-caption-overlay" id="ritualCaptionOverlay">
+    <div class="warm">Всё отпущено. Ты можешь выдохнуть.</div>
+    <div class="sub">Это осталось позади. Двигайся дальше в своём темпе.</div>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="Основная навигация">
+  <button class="nav-btn active" data-screen="home" data-go="home"><span class="nav-icon">⌂</span>Главная</button>
+  <button class="nav-btn" data-screen="matrix" data-go="matrix"><span class="nav-icon">◎</span>Матрица</button>
+  <button class="nav-btn" data-screen="release" data-go="release"><span class="nav-icon">◇</span>Разгрузка</button>
+  <button class="nav-btn" data-screen="profile" data-go="profile"><span class="nav-icon">○</span>Профиль</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (id) => document.getElementById(id);
+  // === БАЗА 22 АУР ПО ЦЕНТРАЛЬНОМУ АРКАНУ ===
+  const aurasByArcana = {
+    1: { name: "Аура Огненного Аметиста", color: "#9d4edd", glow: "rgba(157, 78, 221, 0.7)", desc: "Ты обладаешь редким даром превращать мысли в реальность. Твоя энергия сочетает глубокую интуицию с силой воли, создавая магнетическое поле вокруг твоих идей. Ты — проводник между мирами, и твоё слово имеет вес." },
+    2: { name: "Аура Лунного Серебра", color: "#c0c0c0", glow: "rgba(192, 192, 192, 0.7)", desc: "Твоя чувствительность — это не слабость, а сверхспособность. Ты слышишь то, что другие не замечают, и видишь скрытые смыслы за словами. Твоя мудрость приходит через тишину и наблюдение." },
+    3: { name: "Аура Тёплого Персика и Золота", color: "#ffb347", glow: "rgba(255, 179, 71, 0.7)", desc: "Ты излучаешь тепло и плодородие во всём, к чему прикасаешься. Твоя энергия питает и вдохновляет, создавая пространство для роста и творчества. Ты — источник жизни и красоты." },
+    4: { name: "Аура Глубокого Рубина", color: "#8b0000", glow: "rgba(139, 0, 0, 0.7)", desc: "Твоя сила в структуре и устойчивости. Ты умеешь создавать прочный фундамент там, где другие видят хаос. Твоя энергия — это опора, на которую можно положиться." },
+    5: { name: "Аура Королевского Сапфира", color: "#0f52ba", glow: "rgba(15, 82, 186, 0.7)", desc: "Ты несёшь в себе глубину мудрости и ясность видения. Твоя энергия помогает находить истинные ценности и смыслы. Ты — хранитель знаний и проводник к пониманию." },
+    6: { name: "Аура Розового Кварца", color: "#ff69b4", glow: "rgba(255, 105, 180, 0.7)", desc: "Твоё сердце — магнит для любви и красоты. Ты умеешь создавать глубокие связи и видеть красоту в каждом моменте. Твоя энергия исцеляет и притягивает людей." },
+    7: { name: "Аура Солнечного Янтаря", color: "#ffbf00", glow: "rgba(255, 191, 0, 0.7)", desc: "Ты — движущая сила, способная преодолевать любые преграды. Твоя энергия ярка и целеустремлённа, ты умеешь вести за собой и достигать целей. Ты — победитель по природе." },
+    8: { name: "Аура Кристальной Лазури", color: "#00bfff", glow: "rgba(0, 191, 255, 0.7)", desc: "Твоя ясность ума и честность создают вокруг тебя пространство истины. Ты умеешь видеть ситуацию объективно и находить баланс. Твоя энергия — это справедливость в действии." },
+    9: { name: "Аура Глубокого Индиго", color: "#4b0082", glow: "rgba(75, 0, 130, 0.7)", desc: "Ты обладаешь глубиной, которая недоступна большинству. Твоя сила в уединении и саморефлексии, ты находишь ответы там, где другие видят лишь тишину. Ты — мудрец своего пути." },
+    10: { name: "Аура Бирюзового Потока", color: "#40e0d0", glow: "rgba(64, 224, 208, 0.7)", desc: "Ты живёшь в потоке перемен и умеешь адаптироваться к любым циклам. Твоя энергия свежа и подвижна, ты чувствуешь ритм жизни и танцуешь с ним. Ты — мастер трансформации." },
+    11: { name: "Аура Пламенного Кармина", color: "#dc143c", glow: "rgba(220, 20, 60, 0.7)", desc: "Твоя внутренняя сила мягче, но мощнее любой внешней агрессии. Ты умеешь укрощать хаос любовью и терпением. Твоя энергия — это спокойная мощь, которая не ломает, а исцеляет." },
+    12: { name: "Аура Нежной Лаванды", color: "#b57edc", glow: "rgba(181, 126, 220, 0.7)", desc: "Ты умеешь видеть мир под другим углом, находя красоту в паузе и созерцании. Твоя энергия мягка и глубока, ты приносишь новое видение там, где другие застряли. Ты — мастер перспективы." },
+    13: { name: "Аура Обсидиана и Неона", color: "#2d1b4e", glow: "rgba(45, 27, 78, 0.8)", desc: "Ты не боишься завершений и трансформаций. Твоя энергия сочетает глубину тьмы с яркостью обновления, ты умеешь отпускать старое и принимать новое. Ты — феникс своего пути." },
+    14: { name: "Аура Лесного Изумруда", color: "#50c878", glow: "rgba(80, 200, 120, 0.7)", desc: "Ты — мастер баланса и гармонии. Твоя энергия исцеляет и восстанавливает, ты умеешь находить золотую середину. Ты приносишь спокойствие и целостность в хаос." },
+    15: { name: "Аура Тёмного Граната", color: "#7b1fa2", glow: "rgba(123, 31, 162, 0.7)", desc: "Ты обладаешь магнетизмом и глубиной желаний. Твоя энергия притягивает и трансформирует, ты не боишься исследовать тень и находить в ней силу. Ты — мастер осознанности." },
+    16: { name: "Аура Электрического Ультрамарина", color: "#4169e1", glow: "rgba(65, 105, 225, 0.7)", desc: "Ты — сила перемен и разрушения иллюзий. Твоя энергия ярка и неожиданна, ты освобождаешь пространство для нового через трансформацию. Ты — катализатор истины." },
+    17: { name: "Аура Звёздного Аквамарина", color: "#7fffd4", glow: "rgba(127, 255, 212, 0.7)", desc: "Ты несёшь в себе надежду и свет даже в самые тёмные времена. Твоя энергия вдохновляет и указывает путь, ты — маяк для себя и других. Твоя мечта имеет силу менять реальность." },
+    18: { name: "Аура Сумеречного Опала", color: "#d8bfd8", glow: "rgba(216, 191, 216, 0.7)", desc: "Ты живёшь между мирами яви и снов, чувствую тонкие энергии. Твоя интуиция глубока, ты доверяешь невидимым знакам. Твоя энергия — это магия подсознания." },
+    19: { name: "Аура Чистого Золота", color: "#ffd700", glow: "rgba(255, 215, 0, 0.7)", desc: "Ты светишься изнутри, притягивая радость и успех. Твоя энергия ясна и жизненна, ты умеешь видеть хорошее и создавать его. Ты — солнце своего мира." },
+    20: { name: "Аура Белого Перламутра", color: "#fff8dc", glow: "rgba(255, 248, 220, 0.7)", desc: "Ты обладаешь способностью к пробуждению и переоценке. Твоя энергия чиста и прозрачна, ты умеешь слышать свой истинный зов. Ты — мастер нового начала." },
+    21: { name: "Аура Космического Нефрита", color: "#008080", glow: "rgba(0, 128, 128, 0.7)", desc: "Ты достигла целостности и умеешь видеть полную картину. Твоя энергия глубока и гармонична, ты соединяешь все части в единое целое. Ты — мастер завершения и начала." },
+    22: { name: "Аура Воздушной Мяты", color: "#98ff98", glow: "rgba(152, 255, 152, 0.7)", desc: "Ты — начало всего, чистый потенциал и открытость новому. Твоя энергия свежа и легка, ты не боишься прыгать в неизвестность. Ты — мастер спонтанности и чудес." }
+  };
+
+  // === ЛОГИКА ИНИЦИАЛИЗАЦИИ АУРЫ ===
+  function initAura() {
+    const centerArcana = localStorage.getItem('userCenterArcana');
+    
+    if (centerArcana === null) {
+      // Матрица ещё не рассчитана
+      applyUnmanifestedAura();
+    } else {
+      const arcanaNum = parseInt(centerArcana, 10);
+      applyAuraByArcana(arcanaNum);
+    }
+  }
+
+  function applyUnmanifestedAura() {
+    const sphere = $("userAuraSphere");
+    const nameEl = $("currentAuraName");
+    const modalSphere = $("modalAuraSphere");
+    const modalName = $("modalAuraName");
+    const modalDesc = $("modalAuraDesc");
+    const goToMatrixBtn = $("goToMatrixBtn");
+    
+    // Непроявленная аура
+    sphere.classList.add('unmanifested');
+    sphere.style.removeProperty('--aura-color');
+    sphere.style.removeProperty('--aura-glow');
+    nameEl.textContent = "Непроявленная аура";
+    
+    modalSphere.classList.add('unmanifested');
+    modalSphere.style.removeProperty('--aura-color');
+    modalSphere.style.removeProperty('--aura-glow');
+    modalName.textContent = "Непроявленная аура";
+    modalDesc.textContent = "Твоя уникальная энергия проявляется после расчёта Матрицы судьбы. Каждый центральный аркан несёт свой уникальный цвет и силу.";
+    
+    if (goToMatrixBtn) goToMatrixBtn.style.display = "block";
+  }
+
+  function applyAuraByArcana(arcanaNum) {
+    const aura = aurasByArcana[arcanaNum];
+    if (!aura) return;
+    
+    const sphere = $("userAuraSphere");
+    const nameEl = $("currentAuraName");
+    const modalSphere = $("modalAuraSphere");
+    const modalName = $("modalAuraName");
+    const modalDesc = $("modalAuraDesc");
+    const goToMatrixBtn = $("goToMatrixBtn");
+    
+    // Убираем класс "непроявленная"
+    sphere.classList.remove('unmanifested');
+    modalSphere.classList.remove('unmanifested');
+    
+    // Применяем стили к сфере в профиле
+    sphere.style.setProperty('--aura-color', aura.color);
+    sphere.style.setProperty('--aura-glow', aura.glow);
+    nameEl.textContent = aura.name;
+    
+    // Заполняем модалку
+    modalSphere.style.setProperty('--aura-color', aura.color);
+    modalSphere.style.setProperty('--aura-glow', aura.glow);
+    modalName.textContent = aura.name;
+    modalDesc.textContent = aura.desc;
+    
+    if (goToMatrixBtn) goToMatrixBtn.style.display = "none";
+  }
+
+  // Запускаем инициализацию сразу
+  initAura();
+    // === ИНИЦИАЛИЗАЦИЯ КОСМИЧЕСКОГО ФОНА (GSAP) ===
+  if (!document.querySelector('.cosmos-bg')) {
+    const bgContainer = document.createElement('div');
+    bgContainer.className = 'cosmos-bg';
+    document.body.prepend(bgContainer);
+
+    // Туманности
+    for (let i = 0; i < 3; i++) {
+      const nebula = document.createElement('div');
+      nebula.className = 'nebula';
+      const size = Math.random() * 320 + 220;
+      Object.assign(nebula.style, {
+        width: size + 'px',
+        height: size + 'px',
+        left: Math.random() * 90 + '%',
+        top: Math.random() * 90 + '%'
+      });
+      bgContainer.appendChild(nebula);
+      gsap.to(nebula, {
+        x: "random(-90, 90)",
+        y: "random(-90, 90)",
+        scale: "random(0.9, 1.2)",
+        duration: "random(18, 28)",
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+    }
+
+    // Мерцающие звёзды
+    for (let i = 0; i < 65; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 2.2 + 1;
+      Object.assign(star.style, {
+        width: size + 'px',
+        height: size + 'px',
+        left: Math.random() * 100 + '%',
+        top: Math.random() * 100 + '%',
+        opacity: Math.random() * 0.7 + 0.2
+      });
+      bgContainer.appendChild(star);
+      gsap.to(star, {
+        opacity: "random(0.15, 0.95)",
+        scale: "random(0.8, 1.4)",
+        duration: "random(2, 5)",
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+    }
+  }
+
+  // Плавный вылет карточек при загрузке и при клике по нижнему меню
+  function animateActiveScreen() {
+    const active = document.querySelector('.screen.active');
+    if (!active) return;
+    const items = active.querySelectorAll('.glass, .welcome, .page-title, .quick-grid, .section-link, .streak, .daily, .ritual-card, .profile-hero, .profile-menu, .consult, .method');
+    if (items.length) {
+      gsap.fromTo(items,
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, stagger: 0.04, ease: "power2.out", clearProps: "transform" }
+      );
+    }
+  }
+  setTimeout(animateActiveScreen, 50);
+  document.querySelectorAll('.nav-btn, [data-go]').forEach(btn => {
+    btn.addEventListener('click', () => setTimeout(animateActiveScreen, 30));
+  });
+
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  } catch (e) { console.warn("Telegram WebApp init error:", e); }
+
+   const cards = [
+    {name:"Шут",front:"Сегодня можно начать с чистого листа, без плана и ожиданий.",back:"Совет дня: разреши себе попробовать что-то новое, даже если не знаешь, куда это приведёт. Не все пути должны быть понятны заранее."},
+    {name:"Маг",front:"У тебя есть все ресурсы, чтобы сделать первый шаг прямо сейчас.",back:"Совет дня: сосредоточься на одном конкретном действии, которое зависит только от тебя. Твоя воля сильнее обстоятельств."},
+    {name:"Верховная Жрица",front:"Сегодня важно прислушаться к тому, что чувствуешь, а не только к тому, что думаешь.",back:"Совет дня: не торопись с выводами. Дай себе время услышать внутреннее знание, оно уже есть."},
+    {name:"Императрица",front:"Забота о себе сегодня — это не роскошь, а необходимость.",back:"Совет дня: создай вокруг себя пространство, которое питает. Маленькие уютные ритуалы имеют большое значение."},
+    {name:"Император",front:"Структура и ясность помогут тебе чувствовать опору в неопределённости.",back:"Совет дня: определи одну понятную границу или правило для себя на сегодня. Порядок снаружи помогает порядку внутри."},
+    {name:"Иерофант",front:"Спроси себя, какие убеждения действительно принадлежат тебе, а какие унаследованы.",back:"Совет дня: не обязательно следовать чужим ожиданиям. Найди свой смысл, даже если он отличается от привычного."},
+    {name:"Влюблённые",front:"Сегодня важно сделать выбор в согласии с собой, а не из страха или обязанности.",back:"Совет дня: обрати внимание на то, что приближает тебя к близости, а что отдаляет. Ценности — твой компас."},
+    {name:"Колесница",front:"Движение возможно, если знаешь, куда направляешь энергию.",back:"Совет дня: выбери один приоритет и не распыляйся. Сфокусированное усилие сильнее разбросанных попыток."},
+    {name:"Справедливость",front:"Баланс начинается с честности перед собой, без самокритики.",back:"Совет дня: посмотри на ситуацию как наблюдатель. Что действительно справедливо в этом выборе? Доверяй своей ясности."},
+    {name:"Отшельник",front:"Иногда ответ появляется, когда становится чуть тише вокруг.",back:"Совет дня: выдели десять минут без уведомлений и чужих ожиданий. Спроси себя: чего я хочу именно сейчас?"},
+    {name:"Колесо Фортуны",front:"Перемены уже в движении, даже если ты их пока не замечаешь.",back:"Совет дня: сосредоточься на том, что можешь контролировать, а остальное встречай с открытостью. Циклы сменяются."},
+    {name:"Сила",front:"Твоя сила сегодня — не в контроле, а в бережном отношении к себе.",back:"Совет дня: прежде чем соглашаться или отвечать, сделай паузу. Ты имеешь право обозначать границы спокойно и без чувства вины."},
+    {name:"Повешенный",front:"Пауза — это не остановка, а возможность увидеть ситуацию под другим углом.",back:"Совет дня: не торопи себя. Иногда нужно отпустить контроль, чтобы понять, что действительно важно."},
+    {name:"Смерть",front:"Что-то завершается, чтобы освободить место для нового.",back:"Совет дня: отпусти то, что больше не служит тебе. Завершение — это не потеря, а обновление."},
+    {name:"Умеренность",front:"Необязательно успеть всё. Сегодня достаточно найти свой темп.",back:"Совет дня: раздели большое дело на маленькие части и оставь время на отдых. Баланс — это внимание к своим потребностям."},
+    {name:"Дьявол",front:"Заметь, что держит тебя привязанным, и верни себе право выбирать.",back:"Совет дня: не все ограничения реальны. Некоторые из них — привычки, которые можно осознать и отпустить."},
+    {name:"Башня",front:"Если что-то рушится, возможно, это освобождает место для более прочного.",back:"Совет дня: дай себе время адаптироваться к переменам. Не всё, что кажется катастрофой, таковым является."},
+    {name:"Звезда",front:"Сегодня можно позволить себе верить в постепенные перемены.",back:"Совет дня: выбери одну небольшую вещь, которая приблизит тебя к желаемому. Не требуй от себя мгновенного результата. Маленькие шаги тоже имеют значение."},
+    {name:"Луна",front:"Чувства могут затуманивать ясность, и это нормально.",back:"Совет дня: не принимай окончательных решений, пока эмоции слишком сильны. Дай себе время увидеть ситуацию трезвее."},
+    {name:"Солнце",front:"Заметь то, что уже получается, даже если путь ещё не завершён.",back:"Совет дня: запиши три вещи, за которые можешь себя поблагодарить. Не обесценивай собственные усилия."},
+    {name:"Суд",front:"Переоцени, какой опыт ты хочешь взять с собой дальше.",back:"Совет дня: не всё прошлое нужно тащить в будущее. Выбери, что питает тебя, и отпусти остальное."},
+    {name:"Мир",front:"Завершение цикла — это момент, чтобы признать пройденный путь.",back:"Совет дня: прежде чем ставить новую цель, поблагодари себя за то, что уже сделано. Целостность начинается с признания."}
+  ];
+
+  let cardIndex = 0, flipped = false, selectedMethod = "burn", saved = [];
+
+  // Логика выбора карты дня на основе даты
+  function getDailyCardIndex() {
+    const today = new Date();
+    const dateKey = today.toISOString().split('T')[0]; // Формат YYYY-MM-DD
+    
+    // Проверяем localStorage
+    const stored = localStorage.getItem('dailyCard_' + dateKey);
+    if (stored !== null) {
+      return parseInt(stored, 10);
+    }
+    
+    // Генерируем индекс на основе даты (хэш от даты)
+    let hash = 0;
+    for (let i = 0; i < dateKey.length; i++) {
+      const char = dateKey.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Преобразуем в 32-битное целое
+    }
+    
+    const index = Math.abs(hash) % cards.length;
+    
+    // Сохраняем в localStorage
+    localStorage.setItem('dailyCard_' + dateKey, index.toString());
+    
+    return index;
+  }
+
+  cardIndex = getDailyCardIndex();
+  const today = new Date();
+  $("dailyDate").textContent = today.toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
+  $("dailyTitle").textContent = cards[cardIndex].name;
+  $("dailyDescription").textContent = cards[cardIndex].front;
+
+  function toast(message) {
+    const node = $("toast");
+    node.textContent = message;
+    node.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => node.classList.remove("show"), 2800);
+  }
+
+  function navigate(id) {
+    const target = $(id);
+    if (!target) return;
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.screen === id));
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function flipCard() {
+    const card = cards[cardIndex];
+    flipped = !flipped;
+    $("dailyTitle").textContent = flipped ? "Послание для тебя" : card.name;
+    $("dailyDescription").textContent = flipped ? card.back : card.front;
+    $("flipHint").textContent = flipped ? "Нажми, чтобы вернуть карту ↗" : "Нажми, чтобы перевернуть карту ↗";
+    $("dailyCard").classList.toggle("flipped", flipped);
+  }
+
+  function r22(n) {
+    let x = Math.abs(Number(n)) || 0;
+    while (x > 22) {
+      x = String(x).split("").reduce((sum, d) => sum + Number(d), 0);
+    }
+    return x === 0 ? 22 : x;
+  }
+
+  const arcana = {
+    1:["I — Маг","Инициатива, самостоятельность и способность начинать. Подумай, какой небольшой шаг зависит от тебя."],
+    2:["II — Верховная Жрица","Интуиция, наблюдение и внутреннее знание. Дай себе время услышать собственные ощущения."],
+    3:["III — Императрица","Забота, творчество и развитие. Обрати внимание на то, что помогает тебе расти."],
+    4:["IV — Император","Структура, ответственность и устойчивость. Определи одну понятную опору на ближайшее время."],
+    5:["V — Иерофант","Ценности, обучение и поиск смысла. Спроси себя, какие убеждения действительно принадлежат тебе."],
+    6:["VI — Влюблённые","Выбор, ценности и близость. Обрати внимание на решения, которые помогают оставаться в согласии с собой."],
+    7:["VII — Колесница","Движение и направление. Выбери приоритет и не распыляй силы на всё одновременно."],
+    8:["VIII — Справедливость","Баланс, честность и последствия решений. Постарайся посмотреть на ситуацию без лишней самокритики."],
+    9:["IX — Отшельник","Саморефлексия и мудрость. Иногда полезно сделать паузу и побыть наедине со своими мыслями."],
+    10:["X — Колесо Фортуны","Перемены и циклы. Сосредоточься на том, что можешь контролировать, а остальное встречай постепенно."],
+    11:["XI — Сила","Внутренняя устойчивость и мягкая смелость. Не путай силу с необходимостью всё выдерживать."],
+    12:["XII — Повешенный","Новый взгляд и пауза. Попробуй рассмотреть ситуацию под другим углом, не торопя себя."],
+    13:["XIII — Смерть","Завершение этапа и обновление. Освободи немного места для того, что становится важным сейчас."],
+    14:["XIV — Умеренность","Мера и восстановление. Найди темп, который можно поддерживать без истощения."],
+    15:["XV — Дьявол","Желания, привязанности и осознанность. Заметь, что влияет на твой выбор, и верни себе право решать."],
+    16:["XVI — Башня","Пересмотр привычных опор. Если что-то меняется, дай себе время адаптироваться."],
+    17:["XVII — Звезда","Надежда и ориентиры. Поддержи одну мечту конкретным маленьким действием."],
+    18:["XVIII — Луна","Чувства и неопределённость. Не делай окончательных выводов, пока эмоции слишком сильны."],
+    19:["XIX — Солнце","Ясность и жизненная энергия. Заметь свои успехи и позволь себе порадоваться им."],
+    20:["XX — Суд","Переоценка и пробуждение. Подумай, какой опыт ты хочешь взять с собой дальше."],
+    21:["XXI — Мир","Завершение и целостность. Признай пройденный путь, прежде чем ставить новую цель."],
+    22:["XXII — Шут","Начало и открытость новому. Разреши себе попробовать, не требуя идеального плана."]
+  };
+
+  function getArcana(n) { return arcana[n] || arcana[22]; }
+  function setText(id, val) { const el = $(id); if (el) el.textContent = String(val); }
+
+  function calculateMatrix() {
+    const value = $("birthDate").value;
+    if (!value) { toast("Сначала укажи дату рождения"); $("birthDate").focus(); return; }
+
+    // Проверка на заблокированную дату
+    const lockedDate = localStorage.getItem('lockedBirthDate');
+    
+    if (lockedDate) {
+      // Если дата уже есть, показываем окно приглашения
+      toggleModal("inviteFriendModal", true);
+      return;
+    }
+
+    // Если даты нет, показываем окно подтверждения перед расчётом
+    $("confirmDateText").textContent = `Вы выбрали дату: ${new Date(value).toLocaleDateString("ru-RU")}.`;
+    toggleModal("confirmDateModal", true);
+  }
+
+  // Новая функция для финального расчёта (вызывается после подтверждения)
+  function performFinalCalculation() {
+    const value = $("birthDate").value;
+    if (!value) return;
+
+    // Блокируем дату
+    localStorage.setItem('lockedBirthDate', value);
+    
+    // Далее идёт оригинальная логика расчёта
+    const [year, month, day] = value.split("-").map(Number);
+    const entered = new Date(year, month - 1, day);
+    const now = new Date(); now.setHours(23,59,59,999);
+    if (!year || !month || !day || entered > now) { toast("Проверь дату рождения"); return; }
+
+    const A = r22(day);
+    const B = month;
+    const C = r22(String(year).split("").reduce((s,d) => s + Number(d), 0));
+    const D = r22(A + B + C);
+    const E = r22(A + B + C + D);
+
+    const TL = r22(A + B);
+    const TR = r22(B + C);
+    const BR = r22(C + D);
+    const BL = r22(D + A);
+
+    const A_ref = r22(A + E);
+    const A_outer = r22(A + A_ref);
+    const A_inner = r22(A_ref + E);
+
+    const B_ref = r22(B + E);
+    const B_outer = r22(B + B_ref);
+    const B_inner = r22(B_ref + E);
+
+    const C_ref = r22(C + E);
+    const C_outer = r22(C + C_ref);
+    const C_inner1 = r22(C_ref + C_outer + E);
+    const C_inner2 = r22(C + C_ref + E);
+
+    const D_ref = r22(D + E);
+    const D_outer = r22(D + D_ref);
+
+    const TL_inner = r22(TL + D_outer), TL_outer = r22(TL + TL_inner);
+    const TR_inner = r22(TR + D_outer), TR_outer = r22(TR + TR_inner);
+    const BR_inner = r22(BR + D_outer), BR_outer = r22(BR + BR_inner);
+    const BL_inner = r22(BL + D_outer), BL_outer = r22(BL + BL_inner);
+
+    const M_mid   = r22(D_ref + C_ref);
+    const M_love  = r22(D_ref + M_mid);
+    const M_money = r22(M_mid + C_ref);
+
+    setText("vA", A); setText("vB", B); setText("vC", C); setText("vD", D); setText("vE", E);
+    setText("vTL", TL); setText("vTR", TR); setText("vBR", BR); setText("vBL", BL);
+
+    setText("vA1", A_outer); setText("vA2", A_ref); setText("vA3", A_inner);
+    setText("vB1", B_outer); setText("vB2", B_ref); setText("vB3", B_inner);
+    setText("vC_outer", C_outer); setText("vC_inner", C_ref);
+    setText("vC_center1", C_inner1); setText("vC_center2", C_inner2);
+    setText("vD_outer", D_outer); setText("vD_inner", D_ref);
+
+    setText("vTL_outer", TL_outer); setText("vTL_inner", TL_inner);
+    setText("vTR_outer", TR_outer); setText("vTR_inner", TR_inner);
+    setText("vBR_outer", BR_outer); setText("vBR_inner", BR_inner);
+    setText("vBL_outer", BL_outer); setText("vBL_inner", BL_inner);
+
+    setText("vLove", M_love); setText("vM", M_mid); setText("vMoney", M_money);
+
+    const centerMeaning = getArcana(E);
+    $("arcanaName").textContent = E + " — " + getArcana(E)[0].replace(/^[IVX]+[\s—-]+/, "");
+    $("arcanaText").textContent = centerMeaning[1];
+
+    const points = [
+      {label:"Портрет личности", value:A, desc:getArcana(A)[1]},
+      {label:"Высшая суть / Таланты", value:B, desc:getArcana(B)[1]},
+      {label:"Материальная карма", value:C, desc:getArcana(C)[1]},
+      {label:"Кармический хвост", value:D, desc:getArcana(D)[1]},
+      {label:"Зона комфорта", value:E, desc:centerMeaning[1], center:true}
+    ];
+    const wrap = $("matrixArcana");
+    wrap.replaceChildren();
+    points.forEach(p => {
+      const item = document.createElement("div");
+      item.className = "arcana-item" + (p.center ? " center-arc" : "");
+      const label = document.createElement("div"); label.className = "arc-label"; label.textContent = p.label;
+      
+      const fullName = getArcana(p.value)[0];
+      const cleanName = fullName.replace(/^[IVX]+[\s—-]+/, "");
+      
+      const val = document.createElement("div"); 
+      val.className = "arc-value"; 
+      val.textContent = p.value + " — " + cleanName;
+      
+      const desc = document.createElement("div"); desc.className = "arc-desc"; desc.textContent = p.desc;
+      item.append(label, val, desc);
+      wrap.appendChild(item);
+    });
+
+    $("matrixResult").style.display = "block";
+    $("profileBirth").textContent = entered.toLocaleDateString("ru-RU");
+    
+    // Обновляем ауру
+    localStorage.setItem('userCenterArcana', E.toString());
+    applyAuraByArcana(E);
+    
+    toast("Матрица рассчитана и сохранена");
+    navigate('matrix'); // Переход на экран матрицы
+  }
+
+  function chooseMethod(button) {
+    document.querySelectorAll(".method").forEach(b => b.classList.remove("selected"));
+    button.classList.add("selected");
+    selectedMethod = button.dataset.method;
+  }
+
+  const overlay = $("ritualOverlay");
+  const canvas = $("ritualCanvas");
+  const closeBtn = $("ritualClose");
+  const captionOverlay = $("ritualCaptionOverlay");
+  const ctx = canvas.getContext("2d");
+  let animId = null;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0;
+  let ritualText = "";
+
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = overlay.clientWidth;
+    H = overlay.clientHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function easeInOut(t) { return t < .5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2; }
+  function easeOut(t) { return 1 - Math.pow(1-t, 3); }
+  function easeIn(t) { return t*t*t; }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  let particles = [];
+  function resetParticles() { particles = []; }
+
+  function wrapTextLines(text, maxWidth, fontSize, fontFamily, fontWeight) {
+    ctx.save();
+    ctx.font = (fontWeight || "normal") + " " + fontSize + "px " + (fontFamily || "Georgia");
+    const lines = [];
+    const paragraphs = String(text).split(/\r?\n/);
+    for (const para of paragraphs) {
+      const words = para.split(/\s+/).filter(Boolean);
+      if (!words.length) { lines.push(""); continue; }
+      let current = "";
+      for (const word of words) {
+        const test = current ? current + " " + word : word;
+        if (ctx.measureText(test).width <= maxWidth || !current) {
+          current = test;
+        } else {
+          lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+    }
+    ctx.restore();
+    return lines;
+  }
+
+  function fitTextToPaper(text, paperW, paperH, padding) {
+    const maxWidth = paperW - padding * 2;
+    const maxHeight = paperH - padding * 2;
+    const family = "Georgia, 'Times New Roman', serif";
+    const weight = "italic";
+    let fontSize = 16;
+    let lines = [];
+    let lineHeight = 0;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      lines = wrapTextLines(text, maxWidth, fontSize, family, weight);
+      lineHeight = fontSize * 1.28;
+      if (lines.length * lineHeight <= maxHeight) break;
+      fontSize -= 0.5;
+      if (fontSize < 6) { fontSize = 6; lines = wrapTextLines(text, maxWidth, fontSize, family, weight); lineHeight = fontSize * 1.28; break; }
+    }
+    const maxLines = Math.floor(maxHeight / lineHeight);
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      if (lines.length) {
+        let last = lines[lines.length - 1];
+        while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) last = last.slice(0, -1);
+        lines[lines.length - 1] = last + "…";
+      }
+    }
+    return { lines, fontSize, lineHeight, family, weight };
+  }
+
+  function drawTextOnPaper(cx, cy, paperW, paperH, rot, alpha, clipTopY, text) {
+    if (!text) return;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+
+    const padding = 18;
+    const info = fitTextToPaper(text, paperW, paperH, padding);
+
+    ctx.beginPath();
+    const topY = -paperH / 2;
+    const bottomY = paperH / 2 - paperH * 0.18;
+    const leftX = -paperW / 2;
+    const rightX = paperW / 2;
+    const clipTop = (typeof clipTopY === "number") ? Math.max(topY, clipTopY) : topY;
+    ctx.rect(leftX, clipTop, paperW, bottomY - clipTop);
+    ctx.clip();
+
+    ctx.font = info.weight + " " + info.fontSize + "px " + info.family;
+    ctx.fillStyle = "rgba(45,28,55,.92)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const totalHeight = info.lines.length * info.lineHeight;
+    let startY = -totalHeight / 2 + info.lineHeight / 2;
+
+    for (let i = 0; i < info.lines.length; i++) {
+      const y = startY + i * info.lineHeight;
+      const dx = Math.sin((i + 1) * 1.7) * 1.2;
+      ctx.fillText(info.lines[i], dx, y);
+    }
+
+    ctx.restore();
+  }
+
+  function drawPaperWithText(cx, cy, w, h, rot, burnProgress, alpha, text) {
+    drawPaperBase(cx, cy, w, h, rot, burnProgress, alpha);
+    if (burnProgress < 1 && alpha > 0.01) {
+      const burnY = -h / 2 + h * burnProgress;
+      const innerAlpha = alpha * (1 - burnProgress * 0.4);
+      drawTextOnPaper(cx, cy, w, h, rot, innerAlpha, burnY + 2, text);
+    }
+  }
+
+  function drawPaperBase(cx, cy, w, h, rot, burnProgress, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+
+    const grad = ctx.createLinearGradient(-w/2, -h/2, w/2, h/2);
+    grad.addColorStop(0, "#f5e9d4");
+    grad.addColorStop(.5, "#ecd9b8");
+    grad.addColorStop(1, "#d9c29a");
+    ctx.fillStyle = grad;
+    ctx.shadowColor = "rgba(0,0,0,.45)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+
+    ctx.beginPath();
+    ctx.moveTo(-w/2, -h/2);
+    ctx.lineTo(w/2, -h/2);
+    ctx.lineTo(w/2, h/2 - h*0.18);
+    ctx.lineTo(w/2 - w*0.18, h/2);
+    ctx.lineTo(-w/2, h/2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(0,0,0,.10)";
+    ctx.beginPath();
+    ctx.moveTo(w/2, h/2 - h*0.18);
+    ctx.lineTo(w/2 - w*0.18, h/2);
+    ctx.lineTo(w/2 - w*0.18, h/2 - h*0.18);
+    ctx.closePath();
+    ctx.fill();
+
+    if (burnProgress > 0) {
+      const burnY = -h/2 + h * burnProgress;
+      const bg = ctx.createLinearGradient(0, burnY - 8, 0, burnY + 4);
+      bg.addColorStop(0, "rgba(0,0,0,0)");
+      bg.addColorStop(1, "rgba(20,10,5,.85)");
+      ctx.fillStyle = bg;
+      ctx.fillRect(-w/2, burnY - 8, w, 12);
+      ctx.strokeStyle = "rgba(255,140,40," + (0.75 * (1 - burnProgress)) + ")";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-w/2, burnY);
+      ctx.lineTo(w/2, burnY);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function animateBurn(duration) {
+    resetParticles();
+    const start = performance.now();
+    const cx = W/2, cy = H/2;
+    const paperW = Math.min(W * 0.66, 280);
+    const paperH = paperW * 0.78;
+
+    function frame(now) {
+      const t = clamp01((now - start) / duration);
+      ctx.clearRect(0, 0, W, H);
+
+      const bg = ctx.createRadialGradient(cx, cy + H*0.2, 0, cx, cy, H*0.7);
+      bg.addColorStop(0, "rgba(80,25,35,.95)");
+      bg.addColorStop(.6, "rgba(20,8,20,.98)");
+      bg.addColorStop(1, "rgba(8,5,14,.99)");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const glow = ctx.createRadialGradient(cx, H*0.85, 0, cx, H*0.85, H*0.55);
+      const glowA = 0.35 * (1 - Math.abs(t - 0.55) * 1.4);
+      glow.addColorStop(0, "rgba(255,140,40," + Math.max(0, glowA) + ")");
+      glow.addColorStop(1, "rgba(255,60,20,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      let paperAlpha = 1, scale = 1, rot = 0, burnProgress = 0;
+      if (t < 0.15) {
+        scale = 1 - easeInOut(t / 0.15) * 0.08;
+        rot = Math.sin(t * 12) * 0.01;
+      } else if (t < 0.2) {
+        scale = 0.92;
+      } else if (t < 0.75) {
+        burnProgress = easeInOut((t - 0.2) / 0.55);
+        scale = 0.92 - burnProgress * 0.05;
+        rot = Math.sin(t * 6) * 0.012;
+        paperAlpha = 1 - burnProgress * 0.3;
+      } else {
+        paperAlpha = Math.max(0, 0.7 - (t - 0.75) / 0.25);
+        burnProgress = 1;
+      }
+
+      if (paperAlpha > 0.01) {
+        drawPaperWithText(cx, cy, paperW * scale, paperH * scale, rot, burnProgress, paperAlpha, ritualText);
+      }
+
+      const spawnRate = t < 0.85 ? 6 : 2;
+      for (let i = 0; i < spawnRate; i++) {
+        if (Math.random() < 0.75) {
+          particles.push({
+            x: cx + rand(-paperW*0.45, paperW*0.45),
+            y: cy + rand(-paperH*0.3, paperH*0.4),
+            vx: rand(-0.4, 0.4),
+            vy: rand(-2.4, -0.8),
+            life: 0,
+            max: rand(40, 80),
+            type: Math.random() < 0.55 ? "spark" : "ash",
+            size: Math.random() < 0.55 ? rand(1.2, 2.4) : rand(1.5, 3.2)
+          });
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life++;
+        p.x += p.vx + Math.sin(p.life * 0.12) * 0.5;
+        p.y += p.vy;
+        p.vy -= 0.02;
+        const lifeT = p.life / p.max;
+        const a = 1 - lifeT;
+
+        if (p.type === "spark") {
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 4);
+          g.addColorStop(0, "rgba(255,235,160," + a + ")");
+          g.addColorStop(0.5, "rgba(255,140,40," + a * 0.8 + ")");
+          g.addColorStop(1, "rgba(255,60,20,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "rgba(120,110,105," + a * 0.8 + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (p.life >= p.max) particles.splice(i, 1);
+      }
+
+      if (t < 1) {
+        animId = requestAnimationFrame(frame);
+      } else {
+        finishAnimation();
+      }
+    }
+    animId = requestAnimationFrame(frame);
+  }
+
+  function animateWater(duration) {
+    resetParticles();
+    const start = performance.now();
+    const cx = W/2;
+    const bottleW = Math.min(W * 0.26, 108);
+    const bottleH = bottleW * 2.2;
+
+    function spawnBubble() {
+      particles.push({
+        x: rand(0, W),
+        y: H + 10,
+        vx: rand(-0.3, 0.3),
+        vy: rand(-1.4, -0.6),
+        size: rand(2, 6),
+        life: 0,
+        max: rand(120, 220),
+        wob: rand(0, Math.PI * 2)
+      });
+    }
+
+    function frame(now) {
+      const t = clamp01((now - start) / duration);
+      ctx.clearRect(0, 0, W, H);
+
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "rgba(20,60,90,.98)");
+      bg.addColorStop(0.5, "rgba(12,35,65,.99)");
+      bg.addColorStop(1, "rgba(6,15,30,.99)");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < 4; i++) {
+        const x = W * (0.15 + i * 0.22) + Math.sin(t * 3 + i) * 30;
+        const g = ctx.createRadialGradient(x, -20, 0, x, -20, H * 0.6);
+        g.addColorStop(0, "rgba(140,220,255,.18)");
+        g.addColorStop(1, "rgba(140,220,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.save();
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = "#7fe0ff";
+      ctx.lineWidth = 1.5;
+      for (let w = 0; w < 5; w++) {
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 8) {
+          const y = H * 0.15 + w * 18 + Math.sin((x * 0.02) + t * 6 + w) * 6;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (Math.random() < 0.6) spawnBubble();
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life++;
+        p.wob += 0.05;
+        p.x += p.vx + Math.sin(p.wob) * 0.5;
+        p.y += p.vy;
+        const a = Math.min(1, p.life / 30) * (1 - p.life / p.max);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(180,240,255," + a * 0.35 + ")";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(200,250,255," + a * 0.6 + ")";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        if (p.life >= p.max) particles.splice(i, 1);
+      }
+
+      let bottleAlpha = 1, bottleY = H * 0.35, bottleRot = Math.sin(t * 8) * 0.05, bottleScale = 1;
+      if (t < 0.25) {
+        bottleY = H * 0.35;
+        bottleScale = 0.6 + easeOut(t / 0.25) * 0.4;
+        bottleAlpha = easeOut(t / 0.25);
+      } else {
+        const p = easeInOut((t - 0.25) / 0.75);
+        bottleY = H * 0.35 + p * H * 0.55;
+        bottleScale = 1 - p * 0.55;
+        bottleAlpha = 1 - p * 0.85;
+        bottleRot = Math.sin(t * 5) * 0.12 * (1 - p);
+      }
+
+      drawBottleWithScroll(cx, bottleY, bottleW * bottleScale, bottleH * bottleScale, bottleRot, bottleAlpha, t, ritualText);
+
+      if (t < 1) {
+        animId = requestAnimationFrame(frame);
+      } else {
+        finishAnimation();
+      }
+    }
+    animId = requestAnimationFrame(frame);
+  }
+
+  function drawBottleWithScroll(cx, cy, w, h, rot, alpha, t, text) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+
+    ctx.shadowColor = "rgba(0,0,0,.5)";
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 8;
+
+    const bodyGrad = ctx.createLinearGradient(-w/2, 0, w/2, 0);
+    bodyGrad.addColorStop(0, "rgba(180,230,240,.55)");
+    bodyGrad.addColorStop(.5, "rgba(220,250,255,.75)");
+    bodyGrad.addColorStop(1, "rgba(140,200,220,.55)");
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(-w*0.35, -h*0.5);
+    ctx.lineTo(w*0.35, -h*0.5);
+    ctx.lineTo(w*0.5, -h*0.2);
+    ctx.lineTo(w*0.5, h*0.5);
+    ctx.quadraticCurveTo(0, h*0.62, -w*0.5, h*0.5);
+    ctx.lineTo(-w*0.5, -h*0.2);
+    ctx.closePath();
+    ctx.fill();
+
+    drawScrollInsideBottle(0, h*0.08, w*0.62, h*0.55, text);
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    ctx.beginPath();
+    ctx.moveTo(-w*0.28, -h*0.45);
+    ctx.lineTo(-w*0.12, -h*0.45);
+    ctx.lineTo(-w*0.12, h*0.4);
+    ctx.lineTo(-w*0.28, h*0.42);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(-w*0.18, -h*0.5);
+    ctx.lineTo(w*0.18, -h*0.5);
+    ctx.lineTo(w*0.18, -h*0.66);
+    ctx.lineTo(-w*0.18, -h*0.66);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(140,90,50,.9)";
+    ctx.beginPath();
+    ctx.moveTo(-w*0.2, -h*0.66);
+    ctx.lineTo(w*0.2, -h*0.66);
+    ctx.lineTo(w*0.18, -h*0.74);
+    ctx.lineTo(-w*0.18, -h*0.74);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = "rgba(220,250,255,.6)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-w*0.35, -h*0.5);
+    ctx.lineTo(w*0.35, -h*0.5);
+    ctx.lineTo(w*0.5, -h*0.2);
+    ctx.lineTo(w*0.5, h*0.5);
+    ctx.quadraticCurveTo(0, h*0.62, -w*0.5, h*0.5);
+    ctx.lineTo(-w*0.5, -h*0.2);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawScrollInsideBottle(cx, cy, w, h, text) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const scrollW = w * 0.92;
+    const scrollH = h * 0.9;
+
+    ctx.shadowColor = "rgba(0,0,0,.35)";
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+
+    const g = ctx.createLinearGradient(-scrollW/2, 0, scrollW/2, 0);
+    g.addColorStop(0, "#d9c29a");
+    g.addColorStop(.5, "#f0e2c4");
+    g.addColorStop(1, "#c8b088");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(-scrollW/2, -scrollH/2, scrollW, scrollH, 4);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = "rgba(140,100,60,.85)";
+    ctx.beginPath();
+    ctx.roundRect(-scrollW/2 - 2, -scrollH/2 - 3, scrollW + 4, 5, 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(-scrollW/2 - 2, scrollH/2 - 2, scrollW + 4, 5, 2);
+    ctx.fill();
+
+    if (text) {
+      const padding = 6;
+      const maxWidth = scrollW - padding * 2;
+      const maxHeight = scrollH - padding * 2;
+      let fontSize = 8;
+      let lines = [];
+      let lineHeight = 0;
+      for (let attempt = 0; attempt < 20; attempt++) {
+        lines = wrapTextLines(text, maxWidth, fontSize, "Georgia", "italic");
+        lineHeight = fontSize * 1.25;
+        if (lines.length * lineHeight <= maxHeight) break;
+        fontSize -= 0.5;
+        if (fontSize < 4) { fontSize = 4; lines = wrapTextLines(text, maxWidth, fontSize, "Georgia", "italic"); lineHeight = fontSize * 1.25; break; }
+      }
+      const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
+      if (lines.length > maxLines) {
+        lines = lines.slice(0, maxLines);
+        let last = lines[lines.length - 1];
+        while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) last = last.slice(0, -1);
+        lines[lines.length - 1] = last + "…";
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-scrollW/2 + 2, -scrollH/2 + 2, scrollW - 4, scrollH - 4);
+      ctx.clip();
+
+      ctx.font = "italic " + fontSize + "px Georgia";
+      ctx.fillStyle = "rgba(45,28,55,.92)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const totalH = lines.length * lineHeight;
+      let startY = -totalH/2 + lineHeight/2;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], 0, startY + i * lineHeight);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function animateSpace(duration) {
+    resetParticles();
+    const start = performance.now();
+    const cx = W/2;
+    const rocketW = Math.min(W * 0.2, 84);
+    const rocketH = rocketW * 2.6;
+
+    const stars = [];
+    for (let i = 0; i < 90; i++) {
+      stars.push({
+        x: rand(0, W), y: rand(0, H),
+        size: rand(0.5, 2),
+        tw: rand(0, Math.PI * 2),
+        speed: rand(0.5, 1.8)
+      });
+    }
+
+    function frame(now) {
+      const t = clamp01((now - start) / duration);
+      ctx.clearRect(0, 0, W, H);
+
+      const bg = ctx.createRadialGradient(cx, H*0.7, 0, cx, H*0.3, H*0.9);
+      bg.addColorStop(0, "rgba(45,20,70,.98)");
+      bg.addColorStop(.5, "rgba(18,8,32,.99)");
+      bg.addColorStop(1, "rgba(6,4,12,.99)");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      for (const s of stars) {
+        s.tw += 0.03;
+        const a = 0.3 + Math.sin(s.tw) * 0.5;
+        ctx.fillStyle = "rgba(255,240,255," + Math.max(0.1, a) + ")";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        if (t > 0.4) s.y += s.speed * 0.6;
+        if (s.y > H + 5) { s.y = -5; s.x = rand(0, W); }
+      }
+
+      let rocketY = H * 0.75;
+      let rocketScale = 1;
+      let rocketAlpha = 1;
+      let rocketRot = 0;
+      let plumeAlpha = 0;
+
+      if (t < 0.3) {
+        rocketY = H * 0.75;
+        rocketScale = 0.8 + easeOut(t / 0.3) * 0.2;
+        rocketAlpha = easeOut(t / 0.3);
+      } else {
+        const p = easeIn((t - 0.3) / 0.7);
+        rocketY = H * 0.75 - p * H * 0.85;
+        rocketScale = 1 - p * 0.6;
+        rocketAlpha = 1 - p * 0.9;
+        rocketRot = Math.sin(t * 6) * 0.03 * (1 - p);
+        plumeAlpha = Math.min(1, (t - 0.3) * 4) * (1 - p * 0.7);
+      }
+
+      if (plumeAlpha > 0) {
+        for (let i = 0; i < 6; i++) {
+          particles.push({
+            x: cx + rand(-rocketW*0.15, rocketW*0.15),
+            y: rocketY + rocketH * rocketScale * 0.5,
+            vx: rand(-0.6, 0.6),
+            vy: rand(1.5, 3.5),
+            life: 0,
+            max: rand(30, 60),
+            size: rand(1.5, 4),
+            hue: Math.random() < 0.5 ? "gold" : "pink"
+          });
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life++;
+        p.x += p.vx;
+        p.y += p.vy;
+        const a = 1 - p.life / p.max;
+        if (p.hue === "gold") {
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3);
+          g.addColorStop(0, "rgba(255,220,120," + a + ")");
+          g.addColorStop(1, "rgba(255,120,40,0)");
+          ctx.fillStyle = g;
+        } else {
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3);
+          g.addColorStop(0, "rgba(255,150,220," + a + ")");
+          g.addColorStop(1, "rgba(236,72,153,0)");
+          ctx.fillStyle = g;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 3, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.life >= p.max) particles.splice(i, 1);
+      }
+
+      if (rocketAlpha > 0.01) {
+        drawRocketWithLetter(cx, rocketY, rocketW * rocketScale, rocketH * rocketScale, rocketRot, rocketAlpha, t, ritualText);
+      }
+
+      if (t > 0.85) {
+        const gp = (t - 0.85) / 0.15;
+        const gx = W * 0.7, gy = H * 0.15;
+        const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 120 * gp);
+        g.addColorStop(0, "rgba(255,200,240," + gp * 0.9 + ")");
+        g.addColorStop(0.4, "rgba(236,72,153," + gp * 0.6 + ")");
+        g.addColorStop(1, "rgba(120,60,180,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 120 * gp, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (t < 1) {
+        animId = requestAnimationFrame(frame);
+      } else {
+        finishAnimation();
+      }
+    }
+    animId = requestAnimationFrame(frame);
+  }
+
+  function drawRocketWithLetter(cx, cy, w, h, rot, alpha, t, text) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+
+    ctx.shadowColor = "rgba(236,72,153,.6)";
+    ctx.shadowBlur = 22;
+
+    const bodyGrad = ctx.createLinearGradient(-w/2, 0, w/2, 0);
+    bodyGrad.addColorStop(0, "#3a2255");
+    bodyGrad.addColorStop(.5, "#6b3f8f");
+    bodyGrad.addColorStop(1, "#2a1838");
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, -h/2);
+    ctx.quadraticCurveTo(w*0.45, -h*0.35, w*0.45, h*0.1);
+    ctx.lineTo(w*0.45, h*0.35);
+    ctx.lineTo(-w*0.45, h*0.35);
+    ctx.lineTo(-w*0.45, h*0.1);
+    ctx.quadraticCurveTo(-w*0.45, -h*0.35, 0, -h/2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255,200,120,.85)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -h/2);
+    ctx.quadraticCurveTo(w*0.45, -h*0.35, w*0.45, h*0.1);
+    ctx.lineTo(w*0.45, h*0.35);
+    ctx.lineTo(-w*0.45, h*0.35);
+    ctx.lineTo(-w*0.45, h*0.1);
+    ctx.quadraticCurveTo(-w*0.45, -h*0.35, 0, -h/2);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(160,220,255,.85)";
+    ctx.beginPath();
+    ctx.arc(0, -h*0.12, w*0.16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,220,140,.9)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#2a1838";
+    ctx.beginPath();
+    ctx.moveTo(w*0.45, h*0.1);
+    ctx.lineTo(w*0.75, h*0.45);
+    ctx.lineTo(w*0.45, h*0.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-w*0.45, h*0.1);
+    ctx.lineTo(-w*0.75, h*0.45);
+    ctx.lineTo(-w*0.45, h*0.35);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(60,40,80,.9)";
+    ctx.beginPath();
+    ctx.moveTo(-w*0.22, h*0.35);
+    ctx.lineTo(w*0.22, h*0.35);
+    ctx.lineTo(w*0.18, h*0.45);
+    ctx.lineTo(-w*0.18, h*0.45);
+    ctx.closePath();
+    ctx.fill();
+
+    if (t > 0.3) {
+      const flameLen = h * 0.5 * (0.7 + Math.sin(t * 30) * 0.2);
+      const fg = ctx.createLinearGradient(0, h*0.45, 0, h*0.45 + flameLen);
+      fg.addColorStop(0, "rgba(255,240,160,.95)");
+      fg.addColorStop(0.4, "rgba(255,140,40,.85)");
+      fg.addColorStop(1, "rgba(236,72,153,0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(-w*0.18, h*0.45);
+      ctx.quadraticCurveTo(0, h*0.45 + flameLen, w*0.18, h*0.45);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    if (t < 0.34 && text) {
+      const reveal = Math.max(0, 1 - t / 0.34);
+      ctx.globalAlpha = alpha * reveal;
+
+      const ew = w * 0.52;
+      const eh = h * 0.16;
+      const ey = h * 0.16;
+      ctx.fillStyle = "rgba(248,236,214,.95)";
+      ctx.shadowColor = "rgba(0,0,0,.35)";
+      ctx.shadowBlur = 4;
+      ctx.beginPath();
+      ctx.roundRect(-ew/2, ey - eh/2, ew, eh, 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      const pad = 3;
+      const maxW = ew - pad * 2;
+      const maxH = eh - pad * 2;
+      let fontSize = 5;
+      let lines = [];
+      let lineH = 0;
+      for (let attempt = 0; attempt < 15; attempt++) {
+        lines = wrapTextLines(text, maxW, fontSize, "Georgia", "italic");
+        lineH = fontSize * 1.2;
+        if (lines.length * lineH <= maxH) break;
+        fontSize -= 0.4;
+        if (fontSize < 3) { fontSize = 3; lines = wrapTextLines(text, maxW, fontSize, "Georgia", "italic"); lineH = fontSize * 1.2; break; }
+      }
+      const maxLines = Math.max(1, Math.floor(maxH / lineH));
+      if (lines.length > maxLines) {
+        lines = lines.slice(0, maxLines);
+        let last = lines[lines.length - 1];
+        while (last.length > 1 && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+        lines[lines.length - 1] = last + "…";
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-ew/2 + 1, ey - eh/2 + 1, ew - 2, eh - 2);
+      ctx.clip();
+      ctx.font = "italic " + fontSize + "px Georgia";
+      ctx.fillStyle = "rgba(45,28,55,.9)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const totalH = lines.length * lineH;
+      let startY = ey - totalH/2 + lineH/2;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], 0, startY + i * lineH);
+      }
+      ctx.restore();
+
+      ctx.globalAlpha = alpha;
+    }
+
+    ctx.restore();
+  }
+
+  let finishCallback = null;
+
+  function finishAnimation() {
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    closeBtn.classList.remove("hidden");
+    captionOverlay.classList.add("show");
+    if (finishCallback) { finishCallback(); finishCallback = null; }
+  }
+
+  function startCinematic(method, text, onDone) {
+    ritualText = text;
+    finishCallback = onDone;
+    overlay.classList.add("show");
+    closeBtn.classList.add("hidden");
+    captionOverlay.classList.remove("show");
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => {
+      resizeCanvas();
+      if (method === "burn") animateBurn(3800);
+      else if (method === "water") animateWater(4000);
+      else animateSpace(3900);
+    });
+  }
+
+  function closeOverlay() {
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    overlay.classList.remove("show");
+    closeBtn.classList.add("hidden");
+    captionOverlay.classList.remove("show");
+    document.body.style.overflow = "";
+    resetParticles();
+    ctx.clearRect(0, 0, W, H);
+    ritualText = "";
+    if (finishCallback) { finishCallback = null; }
+  }
+
+  closeBtn.addEventListener("click", closeOverlay);
+  closeBtn.addEventListener("touchstart", (e) => { e.preventDefault(); closeOverlay(); }, { passive: false });
+
+  window.addEventListener("resize", () => {
+    if (overlay.classList.contains("show")) resizeCanvas();
+  });
+
+  function startRitual() {
+    const value = $("worry").value.trim();
+    if (!value) { toast("Напиши хотя бы пару слов о том, что чувствуешь"); $("worry").focus(); return; }
+
+    const support = $("supportMessage");
+    support.classList.remove("show");
+
+    startCinematic(selectedMethod, value, () => {
+      $("worry").value = "";
+      const messages = {
+        burn:"Ты не обязана держаться за всё, что причиняет боль. Можно признать свои чувства и постепенно выбирать, что делать дальше. Отнесись к себе сегодня чуть мягче.",
+        water:"Чувства не нужно торопить или отменять. Дай себе время. Даже небольшое облегчение — уже важный момент. Ты можешь возвращаться к заботе о себе столько раз, сколько понадобится.",
+        space:"Ты больше, чем одна трудная мысль или один непростой день. Сейчас не нужно находить все ответы. Сделай спокойный вдох, почувствуй опору под ногами и позволь себе двигаться в своём темпе."
+      };
+      $("supportText").textContent = messages[selectedMethod];
+      support.classList.add("show");
+      toast("Всё отпущено. Ты можешь выдохнуть.");
+    });
+  }
+
+  function editProfile() {
+    const current = $("profileName").textContent;
+    const name = window.prompt("Как к тебе обращаться?", current);
+    if (name && name.trim()) {
+      const clean = name.trim();
+      $("profileName").textContent = clean;
+      $("homeName").textContent = clean;
+      $("avatarLetter").textContent = clean.charAt(0).toUpperCase();
+      toast("Имя обновлено");
+    }
+  }
+
+      function renderSaved() {
+    // Обновляем счетчик в профиле
+    const countLabel = $("savedCountLabel");
+    if(countLabel) {
+      if(saved.length === 0) countLabel.textContent = "Нет сохраненных";
+      else if(saved.length === 1) countLabel.textContent = "1 карта";
+      else countLabel.textContent = saved.length + " карты";
+    }
+
+    // Рендерим сетку миниатюр
+    const gridNode = $("savedModalList");
+    if(!gridNode) return;
+    
+    gridNode.replaceChildren();
+    if (!saved.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.style.gridColumn = "1/-1";
+      empty.textContent = "Ты пока не сохранила ни одной карты. Нажми 'Сохранить карту' на главной.";
+      gridNode.appendChild(empty);
+      return;
+    }
+    
+        // Символы для всех 22 арканов
+    const symbols = {
+      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "♀",
+      "Император": "♂", "Иерофант": "⛤", "Влюблённые": "♡", "Колесница": "⚡",
+      "Справедливость": "⚖", "Отшельник": "◎", "Колесо Фортуны": "☸", "Сила": "♨",
+      "Повешенный": "⚓", "Смерть": "✟", "Умеренность": "≈", "Дьявол": "⛧",
+      "Башня": "⚡", "Звезда": "✧", "Луна": "☽", "Солнце": "☀",
+      "Суд": "⚖", "Мир": "◉"
+    };
+    
+    saved.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "saved-card-mini";
+      
+      const symbol = symbols[item.name] || "✦";
+      
+      card.innerHTML = `
+        <div class="card-mini-symbol">${symbol}</div>
+        <div class="card-mini-name">${item.name}</div>
+      `;
+      
+      card.onclick = () => openCardDetail(index);
+      gridNode.appendChild(card);
+    });
+  }
+
+    function saveCurrentCard() {
+    const card = cards[cardIndex];
+    // Сохраняем объект с данными, а не просто имя
+    const entry = {
+      name: card.name,
+      date: new Date().toLocaleDateString("ru-RU"),
+      desc: flipped ? card.back : card.front // Сохраняем текущее отображение (лицо или совет)
+    };
+    
+    // Проверка на дубликаты по имени (опционально)
+    if (!saved.some(s => s.name === entry.name)) {
+      saved.push(entry);
+    }
+    
+    renderSaved();
+    toast("Карта сохранена в профиле");
+  }
+
+  function handleAction(targetEl, event) {
+    const goEl = targetEl.closest("[data-go]");
+    if (goEl) {
+      if (event) event.preventDefault();
+      navigate(goEl.dataset.go);
+      return true;
+    }
+    const methodEl = targetEl.closest(".method");
+    if (methodEl) {
+      if (event) event.preventDefault();
+      chooseMethod(methodEl);
+      return true;
+    }
+    const actionEl = targetEl.closest("[data-action]");
+    if (!actionEl) return false;
+    if (event) event.preventDefault();
+    const act = actionEl.dataset.action;
+    switch (act) {
+      case "flip-card": flipCard(); break;
+      case "calculate": calculateMatrix(); break;
+      case "method": chooseMethod(actionEl); break;
+      case "ritual": startRitual(); break;
+      case "edit-profile": editProfile(); break;
+      case "settings": toast("Настройки скоро появятся"); break;
+      case "tarot": toast("Раздел Таро появится в следующем обновлении"); break;
+      case "astrology": toast("Астрология появится в следующем обновлении"); break;
+      case "telegram": toast("Добавь username своего Telegram в настройку contactTelegram, когда подключишь бота."); break;
+      case "unlock": toast("Полный разбор скоро будет доступен"); break;
+      default: break;
+    }
+    return true;
+  }
+
+  document.addEventListener("click", (event) => {
+    handleAction(event.target, event);
+  });
+
+  document.addEventListener("touchstart", (event) => {
+    const target = event.target;
+    if (target.closest("input, textarea")) return;
+    if (handleAction(target, event)) {
+      event.preventDefault();
+    }
+  }, { passive: false });
+
+  $("dailyCard").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      flipCard();
+    }
+  });
+
+  $("saveCardBtn").addEventListener("click", saveCurrentCard);
+  $("saveCardBtn").addEventListener("touchstart", (e) => { e.preventDefault(); saveCurrentCard(); }, { passive: false });
+
+  $("birthDate").addEventListener("change", (event) => {
+    if (!event.target.value) return;
+    const [y, m, d] = event.target.value.split("-").map(Number);
+    $("profileBirth").textContent = new Date(y, m - 1, d).toLocaleDateString("ru-RU");
+  });
+
+  renderSaved();
+  // --- Управление модалками ---
+  function toggleModal(id, show) {
+    const el = $(id);
+    if(!el) return;
+    if(show) {
+      el.classList.add("show");
+      el.style.display = "flex"; // Для overlay
+      document.body.style.overflow = "hidden";
+    } else {
+      el.classList.remove("show");
+      setTimeout(() => { if(!el.classList.contains("show")) el.style.display = "none"; }, 300);
+      document.body.style.overflow = "";
+    }
+  }
+
+    function openCardDetail(index) {
+    const item = saved[index];
+    if(!item) return;
+    
+       // Символы для всех 22 арканов
+    const symbols = {
+      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "♀",
+      "Император": "♂", "Иерофант": "⛤", "Влюблённые": "♡", "Колесница": "⚡",
+      "Справедливость": "⚖", "Отшельник": "◎", "Колесо Фортуны": "☸", "Сила": "♨",
+      "Повешенный": "⚓", "Смерть": "✟", "Умеренность": "≈", "Дьявол": "⛧",
+      "Башня": "⚡", "Звезда": "✧", "Луна": "☽", "Солнце": "☀",
+      "Суд": "⚖", "Мир": "◉"
+    };
+    
+    $("detailCardSymbol").textContent = symbols[item.name] || "✦";
+    $("detailCardName").textContent = item.name;
+    $("detailCardDate").textContent = "Сохранено: " + item.date;
+    $("detailCardDesc").textContent = item.desc;
+    toggleModal("cardDetailModal", true);
+  }
+
+  // Обработчики кликов для новых кнопок
+  document.addEventListener("click", (e) => {
+    const action = e.target.closest("[data-action]")?.dataset.action;
+    if(!action) return;
+
+    if(action === "open-saved-modal") {
+      renderSaved(); // Обновить список перед открытием
+      toggleModal("savedModal", true);
+    }
+    if(action === "close-saved-modal") toggleModal("savedModal", false);
+    
+    if(action === "show-history") toggleModal("historyModal", true);
+    if(action === "close-history-modal") toggleModal("historyModal", false);
+    
+    if(action === "close-detail-modal") toggleModal("cardDetailModal", false);
+    
+    if(action === "open-settings") toast("Раздел настроек в разработке");
+  });
+  // Обработчики Ауры
+  document.addEventListener("click", (e) => {
+    const action = e.target.closest("[data-action]")?.dataset.action;
+    if (!action) return;
+
+    if (action === "open-aura-modal") {
+      $("auraModal").classList.add("show");
+      $("auraModal").style.display = "flex";
+      document.body.style.overflow = "hidden";
+    }
+    if (action === "close-aura-modal") {
+      $("auraModal").classList.remove("show");
+      setTimeout(() => { if (!$("auraModal").classList.contains("show")) $("auraModal").style.display = "none"; }, 300);
+      document.body.style.overflow = "";
+    }
+  });
+  // Обработчики модальных окон защиты и рефералов
+  document.addEventListener("click", (e) => {
+    const action = e.target.closest("[data-action]")?.dataset.action;
+    if (!action) return;
+
+    // Закрытие модалок
+    if (action === "close-confirm-modal") toggleModal("confirmDateModal", false);
+    if (action === "close-invite-modal") toggleModal("inviteFriendModal", false);
+
+    // Подтверждение расчёта
+    if (action === "confirm-calculation") {
+      toggleModal("confirmDateModal", false);
+      performFinalCalculation();
+    }
+
+    // Шеринг приложения
+    if (action === "share-app") {
+      const inviteLink = "https://t.me/AuraUniverseBot?start=ref_123"; // Замени на реальную ссылку бота
+      
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.openTelegramLink(inviteLink);
+      } else {
+        // Фоллбэк для браузера
+        navigator.clipboard.writeText(inviteLink).then(() => {
+          toast("Ссылка-приглашение скопирована!");
+        }).catch(() => {
+          toast("Не удалось скопировать ссылку");
+        });
+      }
+      toggleModal("inviteFriendModal", false);
+    }
+  });
+
+  // Инициализация при загрузке: если дата заблокирована, подставляем её
+  const lockedDate = localStorage.getItem('lockedBirthDate');
+  if (lockedDate) {
+    $("birthDate").value = lockedDate;
+    // Можно визуально показать, что поле залочено (опционально)
+    $("birthDate").setAttribute('readonly', 'true');
+    $("birthDate").style.opacity = "0.7";
+    $("birthDate").style.cursor = "pointer";
+  }
+});
+</script>
+</body>
+</html>
