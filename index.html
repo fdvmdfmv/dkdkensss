@@ -24,6 +24,14 @@ body{background:
  -webkit-touch-callout:none;
  -webkit-user-select:none;
  user-select:none;
+ cursor: default; /* Добавлено для стабильности */
+}
+/* Разрешаем выделение и клики на интерактивных элементах */
+button, .nav-btn, .quick, .method, .section-link, .modal-close-btn, .saved-card-mini, .aura-sphere, .primary, .secondary {
+  -webkit-user-select: auto !important;
+  user-select: auto !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
 }
 button,input,textarea{font:inherit}
 button{color:inherit}
@@ -76,7 +84,7 @@ p{margin:0}
 .quick:active{transform:scale(.98)}
 .quick .symbol{font:27px Georgia,serif;color:#f0a3d4;text-shadow:0 0 15px var(--neon-soft);pointer-events:none}
 .quick span:last-child{font-size:12px;pointer-events:none}
-.section-link{display:flex;align-items:center;justify-content:space-between;padding:16px;margin-top:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:3}
+.section-link{display:flex;align-items:center;justify-content:space-between;padding:16px;margin-top:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;z-index:3; -webkit-user-select: auto !important; user-select: auto !important;}
 .section-link strong{font:19px Georgia,serif;font-weight:400;display:block;margin-bottom:5px;pointer-events:none}
 .section-link .arrow{font-size:20px;color:#f0a3d4;transition:.2s;pointer-events:none}
 .section-link:hover .arrow{transform:translateX(4px);text-shadow:0 0 12px var(--neon)}
@@ -186,7 +194,7 @@ textarea{min-height:150px;resize:vertical;line-height:1.55}
 .aura-dot.active { border-color: #fff; box-shadow: 0 0 10px currentColor; }
 .profile-name{font:24px Georgia,serif;margin-bottom:5px}
 .profile-menu{padding:4px 16px;margin-bottom:15px}
-.menu-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid rgba(220,190,235,.12);font-size:12px;color:#e1d5e7;pointer-events:none}
+.menu-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid rgba(220,190,235,.12);font-size:12px;color:#e1d5e7;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:rgba(236,72,153,0.1)}
 .menu-row:last-child{border:0}
 .menu-row span:first-child{display:flex;gap:11px;align-items:center}
 .menu-row .mi{font-size:16px;color:#f0a3d4}
@@ -389,6 +397,28 @@ input:focus, textarea:focus {
   border-top: 1px solid rgba(232, 121, 249, 0.48) !important;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 10px rgba(216, 180, 254, 0.12) !important;
 }
+/* === FIX IOS TAPS === */
+/* Принудительно разрешаем клики на интерактивных элементах для iOS */
+button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .secondary, .saved-card-mini, .aura-sphere, [data-action] {
+  cursor: pointer !important;
+  touch-action: manipulation !important; /* Убирает задержку 300мс на iOS */
+  -webkit-tap-highlight-color: transparent;
+  position: relative; /* Важно для z-index */
+  z-index: 10;
+}
+
+/* Гарантируем, что скрытые оверлеи не перехватывают клики */
+.ritual-overlay:not(.show) {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Фикс для кнопок внутри модалок (поднимаем их над стеклом) */
+#confirmDateModal button, #inviteFriendModal button, .modal-close-btn {
+  z-index: 100 !important;
+  pointer-events: auto !important;
+}
+
 /* Возвращаем красивую подсветку и отклик при наведении и нажатии */
 .glass, .daily, .quick, .method, .card, .panel, .ritual-card, .consult, button {
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease !important;
@@ -488,23 +518,18 @@ input:focus, textarea:focus {
 }
 
 /* Кнопка закрытия ✕ */
-.modal-close-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid rgba(236, 72, 153, 0.3);
-  background: rgba(20, 12, 28, 0.7);
-  color: #e4c9f1;
-  font-size: 16px;
+.modal-close-btn, #confirmDateModal button, #inviteFriendModal button {
+  position: relative; /* Важно для iOS */
+  z-index: 200 !important; /* Поднимаем выше всех слоев стекла */
+  pointer-events: auto !important; /* Принудительно включаем клики */
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  transition: all 0.2s;
+  -webkit-tap-highlight-color: rgba(236, 72, 153, 0.2);
+}
+/* Дополнительно для кнопок внутри модалок, если они не имеют класса modal-close-btn */
+.glass button {
+  position: relative;
+  z-index: 200;
+  pointer-events: auto;
 }
 
 .modal-close-btn:hover {
@@ -629,6 +654,32 @@ button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .s
 .ritual-overlay:not(.show) {
   display: none !important;
   pointer-events: none !important;
+}
+
+/* === FIX IOS MODAL BUTTONS === */
+/* Принудительно включаем клики на кнопках внутри модалок */
+#confirmDateModal button, #inviteFriendModal button, .modal-close-btn {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  z-index: 999 !important; /* Поднимаем кнопки выше любого возможного перекрытия */
+  position: relative;
+}
+/* Убеждаемся, что контент модалки тоже кликабелен */
+.ritual-overlay.show > .glass {
+  pointer-events: auto !important;
+}
+
+/* === FIX IOS MODAL BUTTONS === */
+/* Принудительно включаем клики на кнопках внутри модалок */
+#confirmDateModal button, #inviteFriendModal button, .modal-close-btn {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  z-index: 999 !important; /* Поднимаем кнопки выше любого возможного перекрытия */
+  position: relative;
+}
+/* Убеждаемся, что контент модалки тоже кликабелен */
+.ritual-overlay.show > .glass {
+  pointer-events: auto !important;
 }
 </style>
 </head>
@@ -993,7 +1044,12 @@ button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .s
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
+// Fix for iOS: активируем движок событий касания
+document.body.addEventListener('touchstart', function(){}, {passive: true});
+
 document.addEventListener("DOMContentLoaded", () => {
+  // Fix for iOS tap recognition on non-button elements
+  document.body.addEventListener('touchstart', function(){}, {passive: true});
   const $ = (id) => document.getElementById(id);
   // === БАЗА 22 АУР ПО ЦЕНТРАЛЬНОМУ АРКАНУ ===
   const aurasByArcana = {
