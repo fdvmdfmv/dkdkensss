@@ -593,6 +593,43 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   margin-top: 14px !important;
   padding-bottom: 4px !important;
 }
+/* === FIX FOR IOS TAPS === */
+/* Принудительно разрешаем клики на кнопках и модалках */
+button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .secondary {
+  pointer-events: auto !important;
+  touch-action: manipulation !important; /* Оптимизирует реакцию на тап */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Убеждаемся, что скрытые модалки не перекрывают экран */
+.ritual-overlay:not(.show) {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Фикс для canvas ритуалов, чтобы он не перехватывал клики когда скрыт */
+#ritualCanvas {
+  pointer-events: none;
+}
+.ritual-overlay.show #ritualCanvas {
+  pointer-events: auto;
+}
+
+/* Фикс для стеклянных карточек внутри модалок */
+.glass.aura-modal-content, .glass.saved-card-mini {
+  pointer-events: auto;
+}
+/* === IOS TAP FIX === */
+button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .secondary, .saved-card-mini, .aura-sphere, [data-action], .ritual-close {
+  cursor: pointer !important;
+  touch-action: manipulation !important; /* Убирает задержку и двойной тап на iOS */
+  -webkit-tap-highlight-color: transparent;
+}
+/* Гарантируем, что скрытые оверлеи не перехватывают клики */
+.ritual-overlay:not(.show) {
+  display: none !important;
+  pointer-events: none !important;
+}
 </style>
 </head>
 <body>
@@ -2333,23 +2370,17 @@ document.addEventListener("DOMContentLoaded", () => {
     handleAction(event.target, event);
   });
 
-  document.addEventListener("touchstart", (event) => {
-    const target = event.target;
-    if (target.closest("input, textarea")) return;
-    if (handleAction(target, event)) {
-      event.preventDefault();
-    }
-  }, { passive: false });
-
   $("dailyCard").addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       flipCard();
     }
   });
-
-  $("saveCardBtn").addEventListener("click", saveCurrentCard);
-  $("saveCardBtn").addEventListener("touchstart", (e) => { e.preventDefault(); saveCurrentCard(); }, { passive: false });
+  $("saveCardBtn").addEventListener("click", (e) => {
+    // Небольшая защита от двойного клика, если нужно
+    e.stopPropagation(); 
+    saveCurrentCard();
+  });
 
   $("birthDate").addEventListener("change", (event) => {
     if (!event.target.value) return;
