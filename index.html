@@ -1336,6 +1336,39 @@ document.addEventListener("DOMContentLoaded", () => {
   // Запускаем сразу
   initUserName();
 
+  // === МЕХАНИКА СТРИКА (дни подряд) ===
+  function updateStreak() {
+    const today = new Date();
+    const todayKey = today.toLocaleDateString('en-CA'); // YYYY-MM-DD в локальной таймзоне
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayKey = yesterday.toLocaleDateString('en-CA');
+
+    const lastVisit = localStorage.getItem('du_last_visit_date');
+    let count = parseInt(localStorage.getItem('du_streak_count'), 10) || 0;
+
+    if (lastVisit === todayKey) {
+      // Уже заходили сегодня — ничего не меняем
+    } else if (lastVisit === yesterdayKey) {
+      // Вчера заходили — увеличиваем стрик
+      count += 1;
+    } else {
+      // Первый вход или пропуск — сбрасываем на 1
+      count = 1;
+    }
+
+    localStorage.setItem('du_streak_count', count.toString());
+    localStorage.setItem('du_last_visit_date', todayKey);
+
+    // Обновляем счётчик везде, где он есть на странице
+    document.querySelectorAll('#streakCount, [data-streak-count]').forEach(el => {
+      el.textContent = count;
+    });
+  }
+
+  updateStreak();
+
    const cards = [
     {name:"Шут",front:"Сегодня можно начать с чистого листа, без плана и ожиданий.",back:"Совет дня: разреши себе попробовать что-то новое, даже если не знаешь, куда это приведёт. Не все пути должны быть понятны заранее."},
     {name:"Маг",front:"У тебя есть все ресурсы, чтобы сделать первый шаг прямо сейчас.",back:"Совет дня: сосредоточься на одном конкретном действии, которое зависит только от тебя. Твоя воля сильнее обстоятельств."},
@@ -1361,7 +1394,7 @@ document.addEventListener("DOMContentLoaded", () => {
     {name:"Мир",front:"Завершение цикла — это момент, чтобы признать пройденный путь.",back:"Совет дня: прежде чем ставить новую цель, поблагодари себя за то, что уже сделано. Целостность начинается с признания."}
   ];
 
-  let cardIndex = 0, flipped = false, selectedMethod = "burn", saved = [];
+  let cardIndex = 0, flipped = false, selectedMethod = "burn", saved = JSON.parse(localStorage.getItem('savedCards') || '[]');
 
   // === Сохранение/восстановление состояния карты дня ===
   function saveDailyCardState() {
@@ -2535,6 +2568,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // Проверка на дубликаты по имени (опционально)
     if (!saved.some(s => s.name === entry.name)) {
       saved.push(entry);
+      // Обязательно сохраняем обновленный массив в память телефона
+      localStorage.setItem('savedCards', JSON.stringify(saved));
     }
     
     renderSaved();
