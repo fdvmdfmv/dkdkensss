@@ -739,6 +739,27 @@ button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .s
   background: rgba(255,255,255,0.15) !important;
   transform: none !important; /* Убираем смещение при наведении для крестика */
 }
+input,textarea{width:100%;border:1px solid rgba(216,177,238,.32);border-radius:14px;background:rgba(9,7,15,.72);color:var(--text);padding:14px 14px;outline:none;transition:.2s;-webkit-user-select:text;user-select:text;touch-action:manipulation;position:relative;z-index:3;box-sizing:border-box}
+
+/* Фикс для iOS Safari: поле даты не должно вылезать за границы карточки */
+input[type="date"]{
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  display:block;
+  -webkit-appearance:none;
+  appearance:none;
+  -webkit-box-sizing:border-box !important;
+  font-size:16px;
+}
+/* Родительский контейнер поля даты — защита от переполнения */
+.glass:has(#birthDate),
+#matrix > .glass[style*="padding:18px"]{
+  box-sizing:border-box !important;
+  overflow:hidden;
+  max-width:100%;
+}
 </style>
 </head>
 <body>
@@ -1342,6 +1363,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let cardIndex = 0, flipped = false, selectedMethod = "burn", saved = [];
 
+  // === Сохранение/восстановление состояния карты дня ===
+  function saveDailyCardState() {
+    const dateKey = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('dailyMatrixData', JSON.stringify({
+      date: dateKey,
+      index: cardIndex,
+      flipped: !!flipped
+    }));
+  }
+
+  function restoreDailyCardState() {
+    const dateKey = new Date().toLocaleDateString('en-CA');
+    try {
+      const data = JSON.parse(localStorage.getItem('dailyMatrixData') || '{}');
+      if (data.date === dateKey && typeof data.index === 'number') {
+        cardIndex = data.index;
+        flipped = !!data.flipped;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   // Логика выбора карты дня (строго 1 раз в сутки + защита от повтора)
   function getDailyCardIndex() {
     const now = new Date();
@@ -1370,11 +1414,18 @@ document.addEventListener("DOMContentLoaded", () => {
     return newIndex;
   }
 
-  cardIndex = getDailyCardIndex();
+  // Восстанавливаем сохранённое состояние (если день тот же) или выбираем новую карту
+  if (!restoreDailyCardState()) {
+    cardIndex = getDailyCardIndex();
+  }
   const today = new Date();
   $("dailyDate").textContent = today.toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
-  $("dailyTitle").textContent = cards[cardIndex].name;
-  $("dailyDescription").textContent = cards[cardIndex].front;
+  // Применяем сохранённое состояние (перевёрнута или нет)
+  const currentCard = cards[cardIndex];
+  $("dailyTitle").textContent = flipped ? "Послание для тебя" : currentCard.name;
+  $("dailyDescription").textContent = flipped ? currentCard.back : currentCard.front;
+  $("flipHint").textContent = flipped ? "Нажми, чтобы вернуть карту ↗" : "Нажми, чтобы перевернуть карту ↗";
+  $("dailyCard").classList.toggle("flipped", flipped);
 
   function toast(message) {
     const node = $("toast");
@@ -1399,6 +1450,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $("dailyDescription").textContent = flipped ? card.back : card.front;
     $("flipHint").textContent = flipped ? "Нажми, чтобы вернуть карту ↗" : "Нажми, чтобы перевернуть карту ↗";
     $("dailyCard").classList.toggle("flipped", flipped);
+    // Сохраняем новое состояние
+    saveDailyCardState();
   }
 
   function r22(n) {
@@ -2406,13 +2459,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function editProfile() {
-    const current = $("profileName").textContent;
+    const current = localStorage.getItem('userName') || $("profileName").textContent || "Путник";
     const name = window.prompt("Как к тебе обращаться?", current);
     if (name && name.trim()) {
       const clean = name.trim();
+      // Сохраняем под тем же ключом, что читает initUserName()
+      localStorage.setItem('userName', clean);
       $("profileName").textContent = clean;
       $("homeName").textContent = clean;
-      $("avatarLetter").textContent = clean.charAt(0).toUpperCase();
+      // Безопасное обновление аватарки (если элемент существует)
+      const avatarEl = $("avatarLetter");
+      if (avatarEl) avatarEl.textContent = clean.charAt(0).toUpperCase();
       toast("Имя обновлено");
     }
   }
