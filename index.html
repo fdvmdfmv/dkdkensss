@@ -72,7 +72,7 @@ p{margin:0}
 .streak strong{font:21px Georgia,serif}
 .streak .caption{margin-left:auto;text-align:right;font-size:10px}
 .daily{padding:19px;position:relative;overflow:hidden;margin-bottom:17px;min-height:205px;cursor:pointer;transition:background .4s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:3}
-.daily:after{content:"✳";position:absolute;right:17px;top:17px;font-size:72px;color:rgba(236,72,153,.35);text-shadow:0 0 25px var(--neon);transition:.4s;pointer-events:none;z-index:0}
+.daily:after{content:"✦";position:absolute;right:17px;top:17px;font-size:72px;color:rgba(236,72,153,.35);text-shadow:0 0 25px var(--neon);transition:.4s;pointer-events:none;z-index:0}
 .daily:hover:after{color:rgba(236,72,153,.55);text-shadow:0 0 35px var(--neon)}
 .daily .date{font-size:11px;color:#c2b1cb;margin:7px 0 13px}
 .daily .description{max-width:76%;font-size:12px;line-height:1.6;color:#d4c8db;min-height:39px}
@@ -91,7 +91,7 @@ p{margin:0}
 .page-title{margin:5px 0 18px;pointer-events:none}
 .page-title h1{font-size:27px}
 .field-label{display:block;font-size:12px;color:#d8cadd;margin:17px 0 8px;pointer-events:none}
-input,textarea{width:100%;border:1px solid rgba(216,177,238,.32);border-radius:14px;background:rgba(9,7,15,.72);color:var(--text);padding:14px 14px;outline:none;transition:.2s;-webkit-user-select:text;user-select:text;touch-action:manipulation;position:relative;z-index:3}
+input,textarea{width:100%;max-width:100%;display:block;box-sizing:border-box;border:1px solid rgba(216,177,238,.32);border-radius:14px;background:rgba(9,7,15,.72);color:var(--text);padding:14px 14px;outline:none;transition:.2s;-webkit-user-select:text;user-select:text;touch-action:manipulation;position:relative;z-index:3;font-size:16px;}
 input:focus,textarea:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(236,72,153,.12),0 0 20px rgba(236,72,153,.08)}
 input::placeholder,textarea::placeholder{color:#8f809a}
 .calculate{margin-top:13px}
@@ -1274,6 +1274,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // === ИНИЦИАЛИЗАЦИЯ ИМЕНИ ПОЛЬЗОВАТЕЛЯ ===
   function initUserName() {
+    // 1. Сначала проверяем, есть ли сохраненное имя пользователя
+    let savedName = localStorage.getItem('userName');
+    if (savedName) {
+      // Если есть, используем его и не трогаем Telegram
+      const homeNameEl = $("homeName");
+      const profileNameEl = $("profileName");
+      if (homeNameEl) homeNameEl.textContent = savedName;
+      if (profileNameEl) profileNameEl.textContent = savedName;
+      return;
+    }
+
+    // 2. Если нет, пытаемся получить из Telegram
     let firstName = "Путник"; // Заглушка по умолчанию
     
     try {
@@ -1283,7 +1295,6 @@ document.addEventListener("DOMContentLoaded", () => {
         
         const user = window.Telegram.WebApp.initDataUnsafe?.user;
         if (user && user.first_name) {
-          // Делаем первую букву заглавной, остальные строчными
           const rawName = user.first_name;
           firstName = rawName.charAt(0).toUpperCase() + rawName.slice(1).toLowerCase();
         }
@@ -1292,10 +1303,11 @@ document.addEventListener("DOMContentLoaded", () => {
       console.warn("Telegram WebApp init error:", e); 
     }
 
-    // Обновляем имя везде
+    // 3. Сохраняем полученное имя и обновляем на странице
+    localStorage.setItem('userName', firstName);
+    
     const homeNameEl = $("homeName");
     const profileNameEl = $("profileName");
-    
     if (homeNameEl) homeNameEl.textContent = firstName;
     if (profileNameEl) profileNameEl.textContent = firstName;
   }
@@ -1546,8 +1558,8 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem('userCenterArcana', E.toString());
     applyAuraByArcana(E);
     
-    toast("Матрица рассчитана и сохранена");
-    navigate('matrix'); // Переход на экран матрицы
+    // Убираем автоматический переход, чтобы при загрузке оставаться на Главной
+    // toast("Матрица рассчитана и сохранена"); 
   }
 
   function chooseMethod(button) {
