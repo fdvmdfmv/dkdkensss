@@ -752,7 +752,7 @@ button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .s
     <section class="screen active" id="home">
       <div class="welcome">
         <div class="eyebrow">ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО</div>
-        <div class="name">Добро пожаловать<span class="muted">, <span id="homeName">Арина</span></span></div>
+        <div class="name">Добро пожаловать<span class="muted">, <span id="homeName">Путник</span></span></div>
         <p class="caption">Небольшая пауза, чтобы услышать себя.</p>
       </div>
       <div class="glass streak">
@@ -961,7 +961,7 @@ button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .s
       <div class="page-title"><div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div><h1>Профиль</h1></div>
       <div class="glass profile-hero" style="padding-bottom: 25px;">
         <div id="userAuraSphere" class="aura-sphere" data-action="open-aura-modal"></div>
-        <div class="profile-name" id="profileName">Арина</div>
+        <div class="profile-name" id="profileName">Путник</div>
         <div class="aura-label" id="currentAuraName">Загрузка ауры...</div>
         <div class="aura-hint">Нажми, чтобы узнать значение</div>
         <p class="caption" id="profileBirth" style="margin-top: 10px;">Дата рождения не указана</p>
@@ -1272,12 +1272,36 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener('click', () => setTimeout(animateActiveScreen, 30));
   });
 
-  try {
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+  // === ИНИЦИАЛИЗАЦИЯ ИМЕНИ ПОЛЬЗОВАТЕЛЯ ===
+  function initUserName() {
+    let firstName = "Путник"; // Заглушка по умолчанию
+    
+    try {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+        
+        const user = window.Telegram.WebApp.initDataUnsafe?.user;
+        if (user && user.first_name) {
+          // Делаем первую букву заглавной, остальные строчными
+          const rawName = user.first_name;
+          firstName = rawName.charAt(0).toUpperCase() + rawName.slice(1).toLowerCase();
+        }
+      }
+    } catch (e) { 
+      console.warn("Telegram WebApp init error:", e); 
     }
-  } catch (e) { console.warn("Telegram WebApp init error:", e); }
+
+    // Обновляем имя везде
+    const homeNameEl = $("homeName");
+    const profileNameEl = $("profileName");
+    
+    if (homeNameEl) homeNameEl.textContent = firstName;
+    if (profileNameEl) profileNameEl.textContent = firstName;
+  }
+  
+  // Запускаем сразу
+  initUserName();
 
    const cards = [
     {name:"Шут",front:"Сегодня можно начать с чистого листа, без плана и ожиданий.",back:"Совет дня: разреши себе попробовать что-то новое, даже если не знаешь, куда это приведёт. Не все пути должны быть понятны заранее."},
@@ -1306,31 +1330,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let cardIndex = 0, flipped = false, selectedMethod = "burn", saved = [];
 
-  // Логика выбора карты дня на основе даты
+  // Логика выбора карты дня (строго 1 раз в сутки + защита от повтора)
   function getDailyCardIndex() {
-    const today = new Date();
-    const dateKey = today.toISOString().split('T')[0]; // Формат YYYY-MM-DD
+    const now = new Date();
+    // Используем локальную дату пользователя (YYYY-MM-DD)
+    const dateKey = now.toLocaleDateString('en-CA'); 
     
-    // Проверяем localStorage
-    const stored = localStorage.getItem('dailyCard_' + dateKey);
-    if (stored !== null) {
-      return parseInt(stored, 10);
+    const savedData = JSON.parse(localStorage.getItem('dailyMatrixData') || '{}');
+    
+    // Если сохраненная дата совпадает с сегодняшней — возвращаем ту же карту
+    if (savedData.date === dateKey && typeof savedData.index === 'number') {
+      return savedData.index;
     }
-    
-    // Генерируем индекс на основе даты (хэш от даты)
-    let hash = 0;
-    for (let i = 0; i < dateKey.length; i++) {
-      const char = dateKey.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; // Преобразуем в 32-битное целое
-    }
-    
-    const index = Math.abs(hash) % cards.length;
-    
-    // Сохраняем в localStorage
-    localStorage.setItem('dailyCard_' + dateKey, index.toString());
-    
-    return index;
+
+    // Если день новый (или данных нет) — генерируем новую карту
+    let newIndex;
+    do {
+      newIndex = Math.floor(Math.random() * cards.length);
+    } while (cards.length > 1 && newIndex === savedData.index); // Стараемся не повторять вчерашнюю
+
+    // Сохраняем новые данные
+    localStorage.setItem('dailyMatrixData', JSON.stringify({
+      date: dateKey,
+      index: newIndex
+    }));
+
+    return newIndex;
   }
 
   cardIndex = getDailyCardIndex();
@@ -2403,14 +2428,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     
-        // Символы для всех 22 арканов
+    // Символы для всех 22 арканов
     const symbols = {
-      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "♀",
-      "Император": "♂", "Иерофант": "⛤", "Влюблённые": "♡", "Колесница": "⚡",
-      "Справедливость": "⚖", "Отшельник": "◎", "Колесо Фортуны": "☸", "Сила": "♨",
-      "Повешенный": "⚓", "Смерть": "✟", "Умеренность": "≈", "Дьявол": "⛧",
-      "Башня": "⚡", "Звезда": "✧", "Луна": "☽", "Солнце": "☀",
-      "Суд": "⚖", "Мир": "◉"
+      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "❀",
+      "Император": "❖", "Иерофант": "☩", "Влюблённые": "♡", "Колесница": "➤",
+      "Справедливость": "◈", "Отшельник": "◎", "Колесо Фортуны": "❂", "Сила": "✺",
+      "Повешенный": "⧖", "Смерть": "†", "Умеренность": "≈", "Дьявол": "⛧",
+      "Башня": "☈", "Звезда": "✧", "Луна": "☽", "Солнце": "☼",
+      "Суд": "△", "Мир": "◉"
     };
     
     saved.forEach((item, index) => {
@@ -2483,18 +2508,20 @@ document.addEventListener("DOMContentLoaded", () => {
         toggleModal("confirmDateModal", false);
         return true;
     }
-    if (act === "share-app") {
-        const inviteLink = "https://t.me/DigitalUniverseBot"; // Замени на свою ссылку
-        const shareText = encodeURIComponent("Рассчитай свою Матрицу судьбы в Digital Universe!");
-        if (window.Telegram?.WebApp?.openTelegramLink) {
-            window.Telegram.WebApp.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(inviteLink)}&text=${shareText}`);
-        } else {
-             navigator.clipboard?.writeText(inviteLink);
-             toast("Ссылка скопирована!");
-        }
-        toggleModal("inviteFriendModal", false);
-        return true;
+      if (act === "share-app") {
+    const userId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || "";
+    const inviteLink = userId ? `https://t.me{userId}` : "https://t.me";
+    const shareText = encodeURIComponent("Рассчитай свою Матрицу судьбы и узнай Карту дня в Digital Universe ✦");
+    if (window.Telegram?.WebApp?.openTelegramLink) {
+      window.Telegram.WebApp.openTelegramLink(`https://t.me{encodeURIComponent(inviteLink)}&text=${shareText}`);
+    } else if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(inviteLink);
+      toast("Ссылка скопирована!");
     }
+    toggleModal("inviteFriendModal", false);
+    return true;
+  }
+
     if (act === "open-saved-modal") { renderSaved(); toggleModal("savedModal", true); return true; }
     if (act === "show-history") { toggleModal("historyModal", true); return true; }
     if (act === "open-settings") { toast("Раздел настроек в разработке"); return true; }
@@ -2561,14 +2588,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const item = saved[index];
     if(!item) return;
     
-       // Символы для всех 22 арканов
+    // Символы для всех 22 арканов
     const symbols = {
-      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "♀",
-      "Император": "♂", "Иерофант": "⛤", "Влюблённые": "♡", "Колесница": "⚡",
-      "Справедливость": "⚖", "Отшельник": "◎", "Колесо Фортуны": "☸", "Сила": "♨",
-      "Повешенный": "⚓", "Смерть": "✟", "Умеренность": "≈", "Дьявол": "⛧",
-      "Башня": "⚡", "Звезда": "✧", "Луна": "☽", "Солнце": "☀",
-      "Суд": "⚖", "Мир": "◉"
+      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "❀",
+      "Император": "❖", "Иерофант": "☩", "Влюблённые": "♡", "Колесница": "➤",
+      "Справедливость": "◈", "Отшельник": "◎", "Колесо Фортуны": "❂", "Сила": "✺",
+      "Повешенный": "⧖", "Смерть": "†", "Умеренность": "≈", "Дьявол": "⛧",
+      "Башня": "☈", "Звезда": "✧", "Луна": "☽", "Солнце": "☼",
+      "Суд": "△", "Мир": "◉"
     };
     
     $("detailCardSymbol").textContent = symbols[item.name] || "✦";
@@ -2672,14 +2699,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Инициализация при загрузке: если дата заблокирована, подставляем её и рисуем матрицу
+  // Инициализация при загрузке: если дата заблокирована, подставляем её и сразу рисуем матрицу
   const lockedDate = localStorage.getItem("lockedBirthDate");
   if (lockedDate && $("birthDate")) {
     $("birthDate").value = lockedDate;
     $("birthDate").setAttribute("readonly", "true");
     $("birthDate").style.opacity = "0.7";
     $("birthDate").style.cursor = "pointer";
-    calculateMatrix(true);
+    
+    // Автоматически запускаем расчёт без модалок подтверждения
+    performFinalCalculation();
+
+    // При клике на поле (если вдруг доступно) или попытке повторного расчёта открываем реферальное окно
+    $("birthDate").addEventListener("click", () => toggleModal("inviteFriendModal", true));
   }
 });
 </script>
