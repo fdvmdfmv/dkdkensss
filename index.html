@@ -553,54 +553,163 @@ button, .nav-btn, .section-link, .quick, .method, .modal-close-btn, .primary, .s
 #cardDetailModal .glass { max-height: 80vh; overflow-y: auto; }
 .ritual-overlay.show { opacity: 1 !important; pointer-events: auto !important; }
 .ritual-overlay.show > * { opacity: 1 !important; transform: none !important; }
-/* Убираем матрёшку из квадратов в модалках карт */
+
+/* === FIX: Saved Cards Mini — стеклянная рамка + чистый символ === */
 #savedModalList {
-  background: transparent !important;
-  border: none !important;
-  padding: 0 !important;
-  box-shadow: none !important;
-}
-#savedModalList > * {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: none !important;
-}
-#savedModalList > * *,
-#cardDetailModal .glass > div {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-}
-/* Чистые миниатюры без квадратов внутри */
-.card-mini-symbol,
-.card-mini-name {
-  background: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-}
-#savedModalList {
-  display: flex !important;
-  flex-wrap: wrap !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important;
   gap: 12px !important;
-  justify-content: flex-start !important;
-  background: none !important;
+  background: transparent !important;
   border: none !important;
+  box-shadow: none !important;
   padding: 0 !important;
 }
+
+/* Стеклянная рамка для каждой карточки внутри окна «Твои карты» */
+#savedModalList > * {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)) !important;
+  border: 1px solid rgba(216, 150, 255, 0.18) !important;
+  box-shadow: 0 0 12px rgba(186, 104, 200, 0.08), inset 0 0 8px rgba(216, 150, 255, 0.05) !important;
+  border-radius: 16px !important;
+  padding: 16px 8px !important;
+}
+
+
+/* === Сетка сохранённых карт — 3 колонки === */
+#savedModalList {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 10px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (max-width: 360px) {
+  #savedModalList {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* Сброс навязанных стилей с прямых потомков сетки */
+#savedModalList > * {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Сама миниатюра — аккуратная стеклянная карточка Таро */
 .saved-card-mini {
-  width: 96px !important;
-  min-height: 132px !important;
+  width: 100% !important;
+  aspect-ratio: 2 / 3 !important;
+  min-height: 120px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
-  padding: 12px 8px !important;
+  gap: 10px !important;
+  padding: 18px 12px !important;
   border-radius: 16px !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  /* Сиренево-лиловая обводка в стилистике модального окна, но приглушённее */
+  border: 1px solid rgba(216, 180, 254, 0.22) !important;
+  border-top: 1px solid rgba(232, 121, 249, 0.32) !important;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.55),
+    0 0 14px rgba(192, 132, 252, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  position: relative !important;
+  z-index: 10 !important;
+  /* Перебиваем возможные глобальные стили .glass / [class*="card"] */
+  background-image: none !important;
+}
+
+.saved-card-mini:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(236, 72, 153, 0.55) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(236, 72, 153, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.saved-card-mini:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(236, 72, 153, 0.55) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(236, 72, 153, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Полный сброс подложек у внутренних элементов (символ + название) */
+.saved-card-mini > *,
+.saved-card-mini .card-mini-symbol,
+.saved-card-mini .card-mini-name {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.card-mini-symbol {
+  font-size: 32px !important;
+  color: #f0a3d4 !important;
+  text-shadow: 0 0 14px rgba(236, 72, 153, 0.45) !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* SVG-символы внутри контейнера — наследуют цвет и не имеют подложки */
+.card-mini-symbol svg {
+  display: block !important;
+  width: 32px !important;
+  height: 32px !important;
+  color: #f0a3d4 !important;
+  filter: drop-shadow(0 0 8px rgba(236, 72, 153, 0.45)) !important;
+}
+
+.card-mini-name {
+  font-family: Georgia, serif !important;
+  font-size: 11px !important;
+  color: #fff !important;
+  text-align: center !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* Внутренние элементы (символ и текст) должны быть прозрачными */
+.saved-card-mini > * {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.card-mini-symbol {
+  font-size: 36px !important;
+  color: #f0a3d4 !important;
+  text-shadow: 0 0 15px rgba(236, 72, 153, 0.5) !important;
+  line-height: 1 !important;
+}
+
+.card-mini-name {
+  font-family: Georgia, serif !important;
+  font-size: 11px !important;
+  color: #fff !important;
+  text-align: center !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.02em !important;
 }
 /* Убираем чёрную иконку календаря в поле даты */
 input[type="date"]::-webkit-calendar-picker-indicator {
@@ -1022,6 +1131,15 @@ input[type="date"]{
 }
 
 /* Фикс для iOS Safari: поле даты не должно вылезать за границы карточки */
+/* === ФИНАЛЬНАЯ ПРАВКА: Обводка карточек-миниатюр в стиле модального окна === */
+#savedModalList > *,
+.saved-cards-grid > * {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)) !important;
+  border: 1px solid rgba(216, 150, 255, 0.22) !important;
+  box-shadow: 0 0 12px rgba(186, 104, 200, 0.1), inset 0 0 8px rgba(216, 150, 255, 0.06) !important;
+  border-radius: 16px !important;
+  padding: 16px 8px !important;
+}
 </style>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
@@ -2897,13 +3015,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     
     // Символы для всех 22 арканов
+    // Иерофант — чистый SVG-крест (без эмодзи-подложки на iOS/Windows)
+    const hierophantSvg = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
+    
     const symbols = {
-      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "❀",
-      "Император": "❖", "Иерофант": "☩", "Влюблённые": "♡", "Колесница": "➤",
-      "Справедливость": "◈", "Отшельник": "◎", "Колесо Фортуны": "❂", "Сила": "✺",
-      "Повешенный": "⧖", "Смерть": "†", "Умеренность": "≈", "Дьявол": "⛧",
-      "Башня": "☈", "Звезда": "✧", "Луна": "☽", "Солнце": "☼",
-      "Суд": "△", "Мир": "◉"
+      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "♀",
+      "Император": "♂", "Иерофант": hierophantSvg, "Влюблённые": "♡", "Колесница": "⚡",
+      "Справедливость": "⚖", "Отшельник": "◎", "Колесо Фортуны": "☸", "Сила": "♨",
+      "Повешенный": "⚓", "Смерть": "✟", "Умеренность": "≈", "Дьявол": "⛧",
+      "Башня": "⚡", "Звезда": "✧", "Луна": "☽", "Солнце": "☀",
+      "Суд": "⚖", "Мир": "◉"
     };
     
     saved.forEach((item, index) => {
@@ -2911,6 +3032,14 @@ document.addEventListener("DOMContentLoaded", () => {
       card.className = "saved-card-mini";
       
       const symbol = symbols[item.name] || "✦";
+      
+      // Инлайн-стили гарантируют применение обводки независимо от CSS-конфликтов
+      card.style.cssText = `
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(216, 150, 255, 0.24);
+        box-shadow: 0 0 12px rgba(186, 104, 200, 0.12);
+        border-radius: 16px;
+      `;
       
       card.innerHTML = `
         <div class="card-mini-symbol">${symbol}</div>
@@ -3058,17 +3187,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const item = saved[index];
     if(!item) return;
     
-    // Символы для всех 22 арканов
+       // Символы для всех 22 арканов (Иерофант — чистый SVG)
+    const hierophantSvgDetail = `<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
+    
     const symbols = {
-      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "❀",
-      "Император": "❖", "Иерофант": "☩", "Влюблённые": "♡", "Колесница": "➤",
-      "Справедливость": "◈", "Отшельник": "◎", "Колесо Фортуны": "❂", "Сила": "✺",
-      "Повешенный": "⧖", "Смерть": "†", "Умеренность": "≈", "Дьявол": "⛧",
-      "Башня": "☈", "Звезда": "✧", "Луна": "☽", "Солнце": "☼",
-      "Суд": "△", "Мир": "◉"
+      "Шут": "✦", "Маг": "∞", "Верховная Жрица": "☾", "Императрица": "♀",
+      "Император": "♂", "Иерофант": hierophantSvgDetail, "Влюблённые": "♡", "Колесница": "⚡",
+      "Справедливость": "⚖", "Отшельник": "◎", "Колесо Фортуны": "☸", "Сила": "♨",
+      "Повешенный": "⚓", "Смерть": "✟", "Умеренность": "≈", "Дьявол": "⛧",
+      "Башня": "⚡", "Звезда": "✧", "Луна": "☽", "Солнце": "☀",
+      "Суд": "⚖", "Мир": "◉"
     };
     
-    $("detailCardSymbol").textContent = symbols[item.name] || "✦";
+    // innerHTML — чтобы SVG рендерился как HTML, а не как текст
+    const symbolValue = symbols[item.name] || "✦";
+    $("detailCardSymbol").innerHTML = symbolValue;
     $("detailCardName").textContent = item.name;
     $("detailCardDate").textContent = "Сохранено: " + item.date;
     $("detailCardDesc").textContent = item.desc;
@@ -3121,7 +3254,8 @@ document.addEventListener("DOMContentLoaded", () => {
         $("birthDate").setAttribute("readonly", "true");
         $("birthDate").style.opacity = "0.7";
       }
-      calculateMatrix(true);
+      // Вызываем сразу финальный расчёт, минуя проверку на "уже заблокировано"
+      performFinalCalculation();
       return;
     }
 
